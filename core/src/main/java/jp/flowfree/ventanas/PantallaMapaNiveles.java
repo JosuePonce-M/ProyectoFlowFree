@@ -84,7 +84,7 @@ public class PantallaMapaNiveles extends Pantalla {
         derecha.setFillParent(true);
         derecha.top().right().pad(15);
         derecha.add(new Label(usuario.getNombreCompleto(), skin)).padRight(8);
-        derecha.add(crearAvatarTemporal(usuario, skin)).size(36).row();
+        derecha.add(crearAvatar(usuario)).size(36).row();
         puntaje = new Label("", skin);
         derecha.add(puntaje).colspan(2).right().padTop(14);
         escenario.addActor(derecha);

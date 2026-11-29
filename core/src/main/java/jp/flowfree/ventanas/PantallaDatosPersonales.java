@@ -45,7 +45,7 @@ public class PantallaDatosPersonales extends Pantalla {
         esquina.top().right().pad(15);
         nombre = new Label(usuario.getNombreCompleto(), skin);
         esquina.add(nombre).padRight(8);
-        esquina.add(crearAvatarTemporal(usuario, skin)).size(36);
+        esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
         Table tabla = new Table();

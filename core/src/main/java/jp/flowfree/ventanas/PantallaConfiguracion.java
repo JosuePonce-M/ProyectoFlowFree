@@ -1,11 +1,13 @@
 package jp.flowfree.ventanas;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import jp.flowfree.Main;
 import jp.flowfree.modelo.Usuario;
 
@@ -13,6 +15,7 @@ import jp.flowfree.modelo.Usuario;
 public class PantallaConfiguracion extends Pantalla {
 
     private Label nombre;
+    private Image avatar;
     private Label mensaje;
 
     public PantallaConfiguracion(Main juego) {
@@ -30,7 +33,8 @@ public class PantallaConfiguracion extends Pantalla {
         esquina.top().right().pad(15);
         nombre = new Label(usuario.getNombreCompleto(), skin);
         esquina.add(nombre).padRight(8);
-        esquina.add(crearAvatarTemporal(usuario, skin)).size(36);
+        avatar = crearAvatar(usuario);
+        esquina.add(avatar).size(36);
         escenario.addActor(esquina);
 
         // Centro: título y las 4 secciones
@@ -67,13 +71,19 @@ public class PantallaConfiguracion extends Pantalla {
         });
 
       
+        botonAvatar.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.AbrirPantalla(new PantallaAvatar(juego));
+            }
+        });
+
         ChangeListener proximamente = new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
                 mensaje.setText("Esta sección la hacemos más adelante");
             }
         };
-        botonAvatar.addListener(proximamente);
         botonAudio.addListener(proximamente);
         botonIdioma.addListener(proximamente);
 
@@ -90,6 +100,8 @@ public class PantallaConfiguracion extends Pantalla {
     public void show() {
         super.show();
         mensaje.setText("");
-        nombre.setText(juego.getGestionUsuarios().getUsuarioActual().getNombreCompleto());
+        Usuario actual = juego.getGestionUsuarios().getUsuarioActual();
+        nombre.setText(actual.getNombreCompleto());
+        avatar.setDrawable(new TextureRegionDrawable(juego.getAvatar(actual.getAvatar())));
     }
 }

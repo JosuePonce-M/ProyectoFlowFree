@@ -2,11 +2,13 @@ package jp.flowfree.ventanas;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import java.io.IOException;
 import jp.flowfree.Main;
 import jp.flowfree.modelo.Usuario;
@@ -15,6 +17,7 @@ public class MenuPrincipal extends Pantalla {
 
     private Label mensaje;
     private Label nombre;
+    private Image avatar;
 
     public MenuPrincipal(Main juego) {
         super(juego);
@@ -32,7 +35,8 @@ public class MenuPrincipal extends Pantalla {
 
         nombre = new Label(usuario.getNombreCompleto(), skin);
         esquina.add(nombre).padRight(8);
-        esquina.add(crearAvatarTemporal(usuario, skin)).size(36);
+        avatar = crearAvatar(usuario);
+        esquina.add(avatar).size(36);
         escenario.addActor(esquina);
 
         // ===== Botones (centrados) =====
@@ -110,7 +114,9 @@ public class MenuPrincipal extends Pantalla {
     @Override
     public void show() {
         super.show();
-        nombre.setText(juego.getGestionUsuarios().getUsuarioActual().getNombreCompleto());
+        Usuario actual = juego.getGestionUsuarios().getUsuarioActual();
+        nombre.setText(actual.getNombreCompleto());
+        avatar.setDrawable(new TextureRegionDrawable(juego.getAvatar(actual.getAvatar())));
     }
 
     /** Guarda todo, cierra la sesión  */

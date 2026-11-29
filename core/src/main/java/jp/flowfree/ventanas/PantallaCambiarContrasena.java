@@ -37,7 +37,7 @@ public class PantallaCambiarContrasena extends Pantalla {
         esquina.setFillParent(true);
         esquina.top().right().pad(15);
         esquina.add(new Label(usuario.getNombreCompleto(), skin)).padRight(8);
-        esquina.add(crearAvatarTemporal(usuario, skin)).size(36);
+        esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
         Table tabla = new Table();
