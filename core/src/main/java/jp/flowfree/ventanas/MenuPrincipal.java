@@ -14,6 +14,7 @@ import jp.flowfree.modelo.Usuario;
 public class MenuPrincipal extends Pantalla {
 
     private Label mensaje;
+    private Label nombre;
 
     public MenuPrincipal(Main juego) {
         super(juego);
@@ -29,7 +30,7 @@ public class MenuPrincipal extends Pantalla {
         esquina.setFillParent(true);
         esquina.top().right().pad(15);
 
-        Label nombre = new Label(usuario.getNombreCompleto(), skin);
+        nombre = new Label(usuario.getNombreCompleto(), skin);
         esquina.add(nombre).padRight(8);
         esquina.add(crearAvatarTemporal(usuario, skin)).size(36);
         escenario.addActor(esquina);
@@ -71,7 +72,12 @@ public class MenuPrincipal extends Pantalla {
                 juego.AbrirPantalla(new PantallaPartidas(juego));
             }
         });
-        botonConfiguracion.addListener(proximamente);
+        botonConfiguracion.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.AbrirPantalla(new PantallaConfiguracion(juego));
+            }
+        });
         botonEstadisticas.addListener(proximamente);
 
         botonCerrarSesion.addListener(new ChangeListener() {
@@ -99,6 +105,13 @@ public class MenuPrincipal extends Pantalla {
         });
     }
 
+
+    
+    @Override
+    public void show() {
+        super.show();
+        nombre.setText(juego.getGestionUsuarios().getUsuarioActual().getNombreCompleto());
+    }
 
     /** Guarda todo, cierra la sesión  */
     private void cerrarSesion() {

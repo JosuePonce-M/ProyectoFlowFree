@@ -1,6 +1,8 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -30,6 +32,11 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     private static final float TABLERO_Y = 210;
     private static final float TABLERO_LADO = 410;
 
+    private static final Color COLOR_GANAR = Color.valueOf("97C459");
+    private static final Color COLOR_PERDER = Color.valueOf("F09595");
+    private static final Color CORAZON_LLENO = Color.valueOf("E24B4A");
+    private static final Color CORAZON_VACIO = Color.valueOf("555566");
+
     private JuegoFlowFree juegoFlow;
     private ShapeRenderer pincel;  
     private Label mensaje;
@@ -44,6 +51,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     private Label textoPuntaje;
     private Label textoVidas;
     private int segundosJugados = 0;
+
+    // Fin del nivel
+    private Actor espacioCorazones = null;
+    private int vidasAlTerminar;
 
     // Menú de pausa 
     private Table capaPausa;
@@ -156,8 +167,8 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     private void crearMenuPausa(Skin skin) {
         capaPausa = new Table();
         capaPausa.setFillParent(true);
-        capaPausa.setBackground(skin.newDrawable("white", 0, 0, 0, 0.55f));   // negro al 55%
-        capaPausa.setTouchable(Touchable.enabled);   // se traga los clics: no se puede tocar el juego de atrás
+        capaPausa.setBackground(skin.newDrawable("white", 0, 0, 0, 0.55f));  
+        capaPausa.setTouchable(Touchable.enabled);  
 
         Table panel = new Table();
         panel.setBackground(skin.newDrawable("white", 0.16f, 0.16f, 0.21f, 1));
@@ -212,7 +223,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         }
         textoPausaInfo.setText("Nivel " + juegoFlow.getNivel().getNumero() + "  ·  " + tiempo + textoTiempo.getText());
         capaPausa.setVisible(true);
-        capaPausa.toFront();   // que quede encima de todo lo demás
+        capaPausa.toFront();  
     }
 
     private void cerrarPausa() {
@@ -321,14 +332,12 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         }
         int nivel = juegoFlow.getNivel().getNumero();
         int puntaje = calcularPuntaje();
-        partida.completarNivel(nivel, puntaje);   
+        partida.completarNivel(nivel, puntaje);
         guardarPartida();
-        avisar("¡Nivel completado!", "Puntaje del nivel: " + puntaje, new Runnable() {
-            @Override
-            public void run() {
-                juego.regresar();
-            }
-        });
+        vidasAlTerminar = partida.getVidas();
+
+        String detalle = "100 base + " + bonoTiempo() + " por tiempo - " + castigoFallos() + " por fallos";
+        mostrarFin("¡Nivel completado!", true, String.valueOf(puntaje), detalle, true);
     }
 
     private void perderNivel(String motivo) {
@@ -338,20 +347,12 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         boolean perdioTodas = partida.perderVida();
         guardarPartida();
         if (perdioTodas) {
-            avisar("Sin vidas", motivo + "\nPerdiste todas tus vidas.\nLa partida vuelve al nivel 1.", new Runnable() {
-                @Override
-                public void run() {
-                    juego.regresar();
-                }
-            });
+            vidasAlTerminar = 0;   
+            mostrarFin("Sin vidas", false, null, "La partida vuelve al nivel 1", false);
             return;
         }
-        avisar("Perdiste una vida", motivo + "\nTe quedan " + partida.getVidas() + " vidas.\nVamos a repetir el nivel.", new Runnable() {
-            @Override
-            public void run() {
-                repetirNivel();
-            }
-        });
+        vidasAlTerminar = partida.getVidas();
+        mostrarFin(motivo, false, null, "Perdiste una vida", true);
     }
 
     // Salir te resta una vida
@@ -386,15 +387,106 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     }
 
     private int calcularPuntaje() {
+        return Math.max(0, 100 + bonoTiempo() - castigoFallos());
+    }
+
+    private int bonoTiempo() {
         Nivel nivel = juegoFlow.getNivel();
-        int bonoTiempo;
         if (nivel.tieneTiempoLimite()) {
-            bonoTiempo = 2 * Math.max(0, nivel.getTiempoLimite() - segundosJugados);
-        } else {
-            bonoTiempo = Math.max(0, 60 - segundosJugados);
+            return 2 * Math.max(0, nivel.getTiempoLimite() - segundosJugados);
         }
-        int castigo = 10 * (juegoFlow.getFallos() / 3);
-        return Math.max(0, 100 + bonoTiempo - castigo);
+        return Math.max(0, 60 - segundosJugados);
+    }
+
+    private int castigoFallos() {
+        return 10 * (juegoFlow.getFallos() / 3);
+    }
+
+    
+    // puntaje es null cuando se pierde 
+    private void mostrarFin(String titulo, boolean gano, String puntaje, String detalle, boolean puedeRepetir) {
+        Skin skin = juego.getSkin();
+
+        Table capa = new Table();
+        capa.setFillParent(true);
+        capa.setBackground(skin.newDrawable("white", 0, 0, 0, 0.55f));
+        capa.setTouchable(Touchable.enabled);
+
+        Table panel = new Table();
+        panel.setBackground(skin.newDrawable("white", 0.16f, 0.16f, 0.21f, 1));
+        panel.pad(20);
+
+        Label textoTitulo = new Label(titulo, skin);
+        textoTitulo.setFontScale(1.4f);
+        if (gano) {
+            textoTitulo.setColor(COLOR_GANAR);
+        } else {
+            textoTitulo.setColor(COLOR_PERDER);
+        }
+        panel.add(textoTitulo).padBottom(8).row();
+
+        if (puntaje == null) {
+            
+        } else {
+            Label textoPuntajeFin = new Label(puntaje, skin);
+            textoPuntajeFin.setFontScale(2f);
+            panel.add(textoPuntajeFin).row();
+        }
+
+        Label textoDetalle = new Label(detalle, skin);
+        textoDetalle.setColor(0.7f, 0.7f, 0.7f, 1);
+        panel.add(textoDetalle).padBottom(12).row();
+
+        Label textoDatos = new Label("Fallos " + juegoFlow.getFallos() + "      Movim. " + juegoFlow.getMovimientos(), skin);
+        panel.add(textoDatos).padBottom(12).row();
+
+        
+        espacioCorazones = new Actor();
+        panel.add(espacioCorazones).width(110).height(24).padBottom(16).row();
+
+        if (puedeRepetir) {
+            TextButton botonRepetir = new TextButton("Repetir nivel", skin);
+            panel.add(botonRepetir).width(220).height(40).padBottom(10).row();
+            botonRepetir.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent evento, Actor actor) {
+                    repetirNivel();
+                }
+            });
+        }
+
+        TextButton botonMapa = new TextButton("Volver al mapa", skin);
+        panel.add(botonMapa).width(220).height(40);
+        botonMapa.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.regresar();
+            }
+        });
+
+        capa.add(panel);
+        escenario.addActor(capa);
+    }
+
+    private void dibujarCorazones() {
+       
+        Vector2 posicion = espacioCorazones.localToStageCoordinates(new Vector2(0, 0));
+        pincel.begin(ShapeRenderer.ShapeType.Filled);
+        for (int k = 0; k < Partida.VIDAS_INICIALES; k++) {
+            if (k < vidasAlTerminar) {
+                pincel.setColor(CORAZON_LLENO);
+            } else {
+                pincel.setColor(CORAZON_VACIO);
+            }
+            corazon(posicion.x + 21 + k * 34, posicion.y + 16);
+        }
+        pincel.end();
+    }
+
+    private void corazon(float x, float y) {
+        pincel.circle(x - 6, y, 7, 20);
+        pincel.circle(x + 6, y, 7, 20);
+        pincel.triangle(x - 13, y - 2, x + 13, y - 2, x, y - 16);
     }
 
     private void guardarPartida() {
@@ -461,6 +553,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
         escenario.act(delta);
         escenario.draw();
+
+        if (espacioCorazones != null) {
+            dibujarCorazones();   // encima del panel
+        }
     }
 
     @Override
