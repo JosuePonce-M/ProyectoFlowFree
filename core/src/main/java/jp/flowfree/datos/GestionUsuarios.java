@@ -22,6 +22,7 @@ public class GestionUsuarios {
     private Usuario usuarioActual;
     private Preferencias preferencias;
     private Estadisticas estadisticas;
+    private long sesionAnterior;   // la sesión de antes, para mostrarla en Datos personales
 
     // Crea una cuenta nueva
     public void registrar(String nombreUsuario, String nombreCompleto, String contrasena, String confirmacion)
@@ -85,6 +86,7 @@ public class GestionUsuarios {
         estadisticas = (Estadisticas) archivos.leer(new File(carpeta, GestorArchivos.Estadisticas));
 
    
+        sesionAnterior = usuarioActual.getUltimaSesion();
         usuarioActual.setUltimaSesion(System.currentTimeMillis());
         archivos.guardar(archivoPerfil, usuarioActual);
 
@@ -143,6 +145,65 @@ public class GestionUsuarios {
             archivos.guardarPartida(usuario, partida);  // se guarda en partida2.dat
             archivos.borrarPartida(usuario, siguiente); // y se borra partida3.dat
         }
+    }
+
+ 
+
+    /** Guarda el perfil (nombre, contraseña, avatar) */
+    public void guardarPerfil() throws IOException {
+        File carpeta = archivos.carpetaDe(usuarioActual.getNombreUsuario());
+        archivos.guardar(new File(carpeta, GestorArchivos.Perfil), usuarioActual);
+    }
+
+    /** Guarda las preferencias (audio e idioma) */
+    public void guardarPreferencias() throws IOException {
+        File carpeta = archivos.carpetaDe(usuarioActual.getNombreUsuario());
+        archivos.guardar(new File(carpeta, GestorArchivos.Preferencias), preferencias);
+    }
+
+    public void cambiarNombre(String nuevoNombre) throws CamposVaciosException, IOException {
+        if (nuevoNombre.trim().isEmpty()) {
+            throw new CamposVaciosException();
+        }
+        usuarioActual.setNombreCompleto(nuevoNombre.trim());
+        guardarPerfil();
+    }
+
+    
+    public void cambiarContrasena(String actual, String nueva, String confirmacion)
+            throws CamposVaciosException, ContrasenaIncorrectaException, ContrasenaInvalidaException, IOException {
+        if (actual.isEmpty() || nueva.isEmpty() || confirmacion.isEmpty()) {
+            throw new CamposVaciosException();
+        }
+        if (usuarioActual.verificarContrasena(actual) == false) {
+            throw new ContrasenaIncorrectaException();
+        }
+        if (ValidarContrasena.esValida(nueva) == false) {
+            throw new ContrasenaInvalidaException("La contraseña no cumple todos los requisitos.");
+        }
+        if (nueva.equals(confirmacion) == false) {
+            throw new ContrasenaInvalidaException("Las contraseñas no coinciden.");
+        }
+        usuarioActual.cambiarContrasena(nueva);
+        guardarPerfil();
+    }
+
+    /** Borra la carpeta del usuario con todo adentro */
+    public void eliminarCuenta(String contrasena) throws CamposVaciosException, ContrasenaIncorrectaException {
+        if (contrasena.isEmpty()) {
+            throw new CamposVaciosException();
+        }
+        if (usuarioActual.verificarContrasena(contrasena) == false) {
+            throw new ContrasenaIncorrectaException();
+        }
+        archivos.borrarRecursivo(archivos.carpetaDe(usuarioActual.getNombreUsuario()));
+        usuarioActual = null;
+        preferencias = null;
+        estadisticas = null;
+    }
+
+    public long getSesionAnterior() {
+        return sesionAnterior;
     }
 
     public Usuario getUsuarioActual() {
