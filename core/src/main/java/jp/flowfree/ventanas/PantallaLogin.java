@@ -11,7 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import java.io.IOException;
 import jp.flowfree.excepciones.FlowFreeException;
-import jp.flowfree.modelo.Usuario;
+
 import jp.flowfree.Main;
 
 public class PantallaLogin extends Pantalla {
@@ -29,7 +29,7 @@ public class PantallaLogin extends Pantalla {
     public void construir() {
         Skin skin = juego.getSkin();
 
-        // La tabla acomoda todo en filas, centrado en la pantalla
+       
         Table tabla = new Table();
         tabla.setFillParent(true);
 
@@ -128,6 +128,7 @@ public class PantallaLogin extends Pantalla {
     private void ingresar() {
         try {
              juego.getGestionUsuarios().iniciarSesion(campoUsuario.getText(), campoContrasena.getText());
+            juego.getAudio().aplicarPreferencias(juego.getGestionUsuarios().getPreferencias());   // su música y volúmenes
             
             juego.reiniciarPantallas(new MenuPrincipal(juego));
         } catch (FlowFreeException e) {
@@ -140,7 +141,7 @@ public class PantallaLogin extends Pantalla {
     }
     
 
-    /** La pantalla de registro llama a este método cuando la cuenta se creo correctamente */
+  
     public void cuentaCreada(String nombreUsuario) {
         campoUsuario.setText(nombreUsuario);
         campoContrasena.setText("");
