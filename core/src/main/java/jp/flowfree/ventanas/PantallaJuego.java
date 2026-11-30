@@ -85,7 +85,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         arriba.add(new Label("Nivel " + nivel.getNumero(), skin)).expandX().left();
         textoTiempo = new Label(textoReloj(0), skin);
         arriba.add(textoTiempo).expandX();
-        arriba.add(new Label(nombre, skin)).expandX().right();
+        Table usuarioArriba = new Table();  
+        usuarioArriba.add(new Label(nombre, skin)).padRight(8);
+        usuarioArriba.add(crearAvatar(juego.getGestionUsuarios().getUsuarioActual())).size(36);
+        arriba.add(usuarioArriba).expandX().right();
         arriba.row();
 
         // Marcador
@@ -157,7 +160,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         crearMenuPausa(skin);
 
         // Se crean y arrancan los hilos
-        hiloLogica = new HiloLogica(juegoFlow, this);
+        hiloLogica = new HiloLogica(juegoFlow, this, juego.getAudio());
         hiloTemporizador = new HiloTemporizador(nivel.getTiempoLimite(), this);
         hiloLogica.start();
         hiloTemporizador.start();
