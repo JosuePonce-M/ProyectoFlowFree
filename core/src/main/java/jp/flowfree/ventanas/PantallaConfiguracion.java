@@ -81,10 +81,15 @@ public class PantallaConfiguracion extends Pantalla {
         ChangeListener proximamente = new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                mensaje.setText("Esta sección la hacemos más adelante");
+               
             }
         };
-        botonAudio.addListener(proximamente);
+        botonAudio.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.AbrirPantalla(new PantallaAudio(juego));
+            }
+        });
         botonIdioma.addListener(proximamente);
 
         botonVolver.addListener(new ChangeListener() {
