@@ -180,7 +180,7 @@ public class PantallaDatosPersonales extends Pantalla {
             mostrarMensaje(e.getMessage() + " No se eliminó la cuenta.", ROJO);
             return;
         }
-        
+        juego.getAudio().detenerTodo();
         juego.reiniciarPantallas(new PantallaLogin(juego));
     }
 
