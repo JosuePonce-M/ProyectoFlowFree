@@ -3,6 +3,10 @@ package jp.flowfree.datos;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import jp.flowfree.enums.ResultadoNivel;
 import jp.flowfree.excepciones.CamposVaciosException;
 import jp.flowfree.excepciones.ContrasenaIncorrectaException;
 import jp.flowfree.excepciones.ContrasenaInvalidaException;
@@ -14,6 +18,7 @@ import jp.flowfree.modelo.Preferencias;
 import jp.flowfree.modelo.Usuario;
 import jp.flowfree.util.ValidarContrasena;
 import jp.flowfree.modelo.Partida;
+import jp.flowfree.modelo.RegistroPartida;
 
 public class GestionUsuarios {
   private GestorArchivos archivos = new GestorArchivos();
@@ -149,13 +154,43 @@ public class GestionUsuarios {
 
  
 
-    /** Guarda el perfil (nombre, contraseña, avatar) */
+  
+    public void registrarNivel(int numeroPartida, int nivel, ResultadoNivel resultado, int puntaje, int segundos)
+            throws IOException {
+        estadisticas.registrarNivel(new RegistroPartida(numeroPartida, nivel, resultado, puntaje, segundos));
+        usuarioActual.setTiempoTotalJugado(usuarioActual.getTiempoTotalJugado() + segundos);
+        if (resultado == ResultadoNivel.GANADO) {
+            int mejora = estadisticas.mejorarPuntaje(nivel, puntaje);
+            usuarioActual.setPuntajeGeneral(usuarioActual.getPuntajeGeneral() + mejora);
+        }
+        File carpeta = archivos.carpetaDe(usuarioActual.getNombreUsuario());
+        archivos.guardar(new File(carpeta, GestorArchivos.Estadisticas), estadisticas);
+        guardarPerfil();
+    }
+
+  
+    public ArrayList<Usuario> obtenerRanking() {
+        ArrayList<Usuario> usuarios = archivos.leerTodosLosUsuarios();
+        for (int i = 0; i < usuarios.size(); i++) {
+            if (usuarios.get(i).getNombreUsuario().equals(usuarioActual.getNombreUsuario())) {
+                usuarios.set(i, usuarioActual);
+            }
+        }
+        Collections.sort(usuarios, new Comparator<Usuario>() {
+            @Override
+            public int compare(Usuario a, Usuario b) {
+                return Integer.compare(b.getPuntajeGeneral(), a.getPuntajeGeneral());
+            }
+        });
+        return usuarios;
+    }
+
     public void guardarPerfil() throws IOException {
         File carpeta = archivos.carpetaDe(usuarioActual.getNombreUsuario());
         archivos.guardar(new File(carpeta, GestorArchivos.Perfil), usuarioActual);
     }
 
-    /** Guarda las preferencias (audio e idioma) */
+    
     public void guardarPreferencias() throws IOException {
         File carpeta = archivos.carpetaDe(usuarioActual.getNombreUsuario());
         archivos.guardar(new File(carpeta, GestorArchivos.Preferencias), preferencias);

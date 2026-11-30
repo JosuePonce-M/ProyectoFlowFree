@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.ArrayList;
+import jp.flowfree.modelo.Usuario;
 import jp.flowfree.modelo.Partida;
 
 
@@ -30,12 +32,32 @@ public class GestorArchivos {
         }
     }
 
-    /** Devuelve la carpeta de un usuario  */
+    // Devuelve la carpeta de un usuario  
     public File carpetaDe(String nombreUsuario) {
         return new File(carpetaUsuarios, nombreUsuario);
     }
 
-    /** Revisa si ya hay un usuario con ese nombre  */
+    public ArrayList<Usuario> leerTodosLosUsuarios() {
+        ArrayList<Usuario> usuarios = new ArrayList<>();
+        File[] carpetas = carpetaUsuarios.listFiles();
+        if (carpetas == null) {
+            return usuarios;
+        }
+        for (File carpeta : carpetas) {
+            File perfil = new File(carpeta, Perfil);
+            if (perfil.exists() == false) {
+                continue;
+            }
+            try {
+                usuarios.add((Usuario) leer(perfil));
+            } catch (IOException e) {
+                
+            }
+        }
+        return usuarios;
+    }
+
+    
     public boolean existeUsuario(String nombreUsuario) {
         File[] carpetas = carpetaUsuarios.listFiles();
         if (carpetas == null) {
@@ -58,7 +80,7 @@ public class GestorArchivos {
         }
     }
 
-    /** Guarda un objeto en un archivo. Si la carpeta no existe, la crea primero */
+    
     public void guardar(File archivo, Serializable objeto) throws IOException {
         File carpeta = archivo.getParentFile();
         if (carpeta.exists() == false) {
@@ -69,8 +91,7 @@ public class GestorArchivos {
         salida.close();
     }
 
-    /** Lee un objeto de un archivo binario. */
-    public Object leer(File archivo) throws IOException {
+     public Object leer(File archivo) throws IOException {
         ObjectInputStream entrada = new ObjectInputStream(new FileInputStream(archivo));
         try {
             return entrada.readObject();
@@ -82,23 +103,23 @@ public class GestorArchivos {
     }
 
     
-    /** Archivo de una partida: usuarios/<usuario>/partidas/partidaN.dat */
+    
     private File archivoPartida(String nombreUsuario, int numero) {
         File carpetaPartidas = new File(carpetaDe(nombreUsuario), Partidas);
         return new File(carpetaPartidas, "partida" + numero + ".dat");
     }
 
-    /** Revisa si el usuario ya tiene guardada la partida 1, 2 o 3 */
+  
     public boolean existePartida(String nombreUsuario, int numero) {
         return archivoPartida(nombreUsuario, numero).exists();
     }
 
-    /** Guarda la partida en su archivo (si ya existía, la reemplaza) */
+   
     public void guardarPartida(String nombreUsuario, Partida partida) throws IOException {
         guardar(archivoPartida(nombreUsuario, partida.getNumero()), partida);
     }
 
-    /** Lee una partida. Devuelve null si esa ranura está vacía */
+  
     public Partida leerPartida(String nombreUsuario, int numero) throws IOException {
         File archivo = archivoPartida(nombreUsuario, numero);
         if (archivo.exists() == false) {
@@ -107,7 +128,7 @@ public class GestorArchivos {
         return (Partida) leer(archivo);
     }
 
-    /** Borra una partida para dejar la ranura libre */
+  
     public void borrarPartida(String nombreUsuario, int numero) {
         archivoPartida(nombreUsuario, numero).delete();
     }
