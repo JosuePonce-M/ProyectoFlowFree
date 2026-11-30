@@ -326,6 +326,17 @@ public class JuegoFlowFree extends Juego {
         return tipos[ultima[0]][ultima[1]] == TipoCasilla.PUNTO;
     }
 
+    /** Cuántos colores ya están conectados (para el sonido de acierto) */
+    public synchronized int getConectados() {
+        int cantidad = 0;
+        for (ColorPunto color : caminos.keySet()) {
+            if (estaConectado(color)) {
+                cantidad++;
+            }
+        }
+        return cantidad;
+    }
+
     /** Porcentaje de casillas */
     public synchronized int getPorcentajeLleno() {
         int libres = 0;
