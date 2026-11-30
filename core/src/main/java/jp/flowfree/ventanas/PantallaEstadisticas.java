@@ -1,0 +1,231 @@
+package jp.flowfree.ventanas;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import jp.flowfree.Main;
+import jp.flowfree.enums.ResultadoNivel;
+import jp.flowfree.modelo.Estadisticas;
+import jp.flowfree.modelo.RegistroPartida;
+import jp.flowfree.modelo.Usuario;
+
+
+public class PantallaEstadisticas extends Pantalla {
+
+    private static final Color AZUL = new Color(0.22f, 0.54f, 0.87f, 1);
+    private static final Color GRIS = new Color(0.6f, 0.6f, 0.6f, 1);
+    private static final Color VERDE = new Color(0.59f, 0.77f, 0.35f, 1);
+    private static final Color ROJO = new Color(0.94f, 0.58f, 0.58f, 1);
+    private static final Color FILA_PROPIA = new Color(0.13f, 0.21f, 0.35f, 1);
+    private static final int TOP = 10;
+
+    private SimpleDateFormat formatoFecha = new SimpleDateFormat("dd/MM");
+    private Table contenido;         
+    private TextButton pestanaMias;
+    private TextButton pestanaRanking;
+
+    public PantallaEstadisticas(Main juego) {
+        super(juego);
+    }
+
+    @Override
+    public void construir() {
+        Skin skin = juego.getSkin();
+        Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
+
+        Table esquina = new Table();
+        esquina.setFillParent(true);
+        esquina.top().right().pad(15);
+        esquina.add(new Label(usuario.getNombreCompleto(), skin)).padRight(8);
+        esquina.add(crearAvatar(usuario)).size(36);
+        escenario.addActor(esquina);
+
+        Table tabla = new Table();
+        tabla.setFillParent(true);
+        tabla.top().padTop(75);
+
+        // Pestañas
+        pestanaMias = new TextButton("Mis estadísticas", skin);
+        pestanaRanking = new TextButton("Ranking", skin);
+        Table pestanas = new Table();
+        pestanas.add(pestanaMias).width(200).height(40);
+        pestanas.add(pestanaRanking).width(200).height(40);
+        tabla.add(pestanas).padBottom(20).row();
+
+        contenido = new Table();
+        tabla.add(contenido).expand().fill().top().padBottom(70);
+        escenario.addActor(tabla);
+
+        Table abajo = new Table();
+        abajo.setFillParent(true);
+        abajo.bottom().right().pad(15);
+        TextButton botonVolver = new TextButton("Volver", skin);
+        abajo.add(botonVolver).width(110).height(40);
+        escenario.addActor(abajo);
+
+        pestanaMias.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                mostrarMisEstadisticas();
+            }
+        });
+
+        pestanaRanking.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                mostrarRanking();
+            }
+        });
+
+        botonVolver.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.regresar();
+            }
+        });
+
+        mostrarMisEstadisticas();
+    }
+
+    //  Pestaña 1 
+
+    private void mostrarMisEstadisticas() {
+        marcarPestana(pestanaMias, pestanaRanking);
+        Skin skin = juego.getSkin();
+        Estadisticas estadisticas = juego.getGestionUsuarios().getEstadisticas();
+        Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
+
+        contenido.clearChildren();
+        agregarDato("Partidas jugadas", String.valueOf(estadisticas.getPartidasJugadas()), skin);
+        agregarDato("Niveles completados", String.valueOf(estadisticas.getNivelesCompletados()), skin);
+        agregarDato("Tiempo promedio por nivel", reloj(estadisticas.getTiempoPromedio()), skin);
+        agregarDato("Tiempo total jugado", tiempoLargo(estadisticas.getTiempoTotalJugado()), skin);
+        agregarDato("Puntaje general", String.valueOf(usuario.getPuntajeGeneral()), skin);
+
+        Label titulo = new Label("Historial", skin);
+        titulo.setColor(GRIS);
+        contenido.add(titulo).colspan(2).left().padTop(20).padBottom(5).row();
+
+      
+        Table lista = new Table();
+        lista.top();
+        ArrayList<RegistroPartida> historial = estadisticas.getHistorial();
+        if (historial.isEmpty()) {
+            lista.add(new Label("Todavía no has jugado ningún nivel.", skin)).pad(10);
+        }
+        for (RegistroPartida registro : historial) {
+            agregarRegistro(lista, registro, skin);
+        }
+        ScrollPane desplazable = new ScrollPane(lista, skin);
+        desplazable.setFadeScrollBars(false);
+        desplazable.setScrollingDisabled(true, false);   // solo hacia arriba y abajo
+        contenido.add(desplazable).colspan(2).width(400).height(260).row();
+    }
+
+    private void agregarDato(String titulo, String valor, Skin skin) {
+        Label etiqueta = new Label(titulo, skin);
+        etiqueta.setColor(GRIS);
+        contenido.add(etiqueta).left().width(250).padBottom(8);
+        contenido.add(new Label(valor, skin)).right().width(150).padBottom(8).row();
+    }
+
+    private void agregarRegistro(Table lista, RegistroPartida registro, Skin skin) {
+        String cuando = formatoFecha.format(new Date(registro.getFecha()))
+                + "  P" + registro.getNumeroPartida() + "  Niv " + registro.getNivel();
+        Label textoResultado = new Label(textoResultado(registro), skin);
+        if (registro.getResultado() == ResultadoNivel.GANADO) {
+            textoResultado.setColor(VERDE);
+        } else {
+            textoResultado.setColor(ROJO);
+        }
+        lista.add(new Label(cuando, skin)).left().width(160).pad(4);
+        lista.add(textoResultado).left().width(140).pad(4);
+        lista.add(new Label(reloj(registro.getSegundos()), skin)).right().width(60).pad(4).row();
+    }
+
+    private String textoResultado(RegistroPartida registro) {
+        switch (registro.getResultado()) {
+            case GANADO:
+                return "Ganado +" + registro.getPuntaje();
+            case TIEMPO:
+                return "Tiempo";
+            case FALLOS:
+                return "Fallos";
+            default:
+                return "Abandonado";
+        }
+    }
+
+    //  Pestaña 2 
+
+    private void mostrarRanking() {
+        marcarPestana(pestanaRanking, pestanaMias);
+        Skin skin = juego.getSkin();
+        ArrayList<Usuario> ranking = juego.getGestionUsuarios().obtenerRanking();
+        String yo = juego.getGestionUsuarios().getUsuarioActual().getNombreUsuario();
+
+        contenido.clearChildren();
+        int miPosicion = 0;
+        for (int i = 0; i < ranking.size(); i++) {
+            Usuario jugador = ranking.get(i);
+            boolean esYo = jugador.getNombreUsuario().equals(yo);
+            if (esYo) {
+                miPosicion = i + 1;
+            }
+            if (i < TOP) {
+                agregarFilaRanking(i + 1, jugador, esYo, skin);
+            }
+        }
+        
+        if (miPosicion > TOP) {
+            Label texto = new Label("Tu posición: " + miPosicion + " de " + ranking.size(), skin);
+            texto.setColor(GRIS);
+            contenido.add(texto).padTop(15).row();
+        }
+    }
+
+    private void agregarFilaRanking(int posicion, Usuario jugador, boolean esYo, Skin skin) {
+        Table fila = new Table();
+        if (esYo) {
+            fila.setBackground(skin.newDrawable("white", FILA_PROPIA));
+        }
+        String nombre = jugador.getNombreCompleto();
+        if (esYo) {
+            nombre = nombre + " (tú)";
+        }
+        fila.add(new Label(String.valueOf(posicion), skin)).width(30).padLeft(8);
+        fila.add(new Image(juego.getAvatar(jugador.getAvatar()))).size(28).padRight(10);
+        fila.add(new Label(nombre, skin)).left().expandX();
+        fila.add(new Label(String.valueOf(jugador.getPuntajeGeneral()), skin)).right().padRight(10);
+        contenido.add(fila).width(400).height(36).padBottom(4).row();
+    }
+
+  
+
+    private void marcarPestana(TextButton activa, TextButton otra) {
+        activa.setColor(AZUL);
+        otra.setColor(Color.WHITE);
+    }
+
+    
+    private String reloj(long segundos) {
+        return String.format("%d:%02d", segundos / 60, segundos % 60);
+    }
+
+    
+    private String tiempoLargo(long segundos) {
+        if (segundos >= 3600) {
+            return (segundos / 3600) + " h " + ((segundos % 3600) / 60) + " min";
+        }
+        return (segundos / 60) + " min " + (segundos % 60) + " s";
+    }
+}

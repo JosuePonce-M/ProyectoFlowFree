@@ -63,12 +63,6 @@ public class MenuPrincipal extends Pantalla {
         escenario.addActor(tabla);
 
      
-        ChangeListener proximamente = new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent evento, Actor actor) {
-               
-            }
-        };
        
         botonJugar.addListener(new ChangeListener() {
             @Override
@@ -82,7 +76,12 @@ public class MenuPrincipal extends Pantalla {
                 juego.AbrirPantalla(new PantallaConfiguracion(juego));
             }
         });
-        botonEstadisticas.addListener(proximamente);
+        botonEstadisticas.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.AbrirPantalla(new PantallaEstadisticas(juego));
+            }
+        });
 
         botonCerrarSesion.addListener(new ChangeListener() {
             @Override

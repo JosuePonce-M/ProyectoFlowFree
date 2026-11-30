@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import jp.flowfree.Main;
+import jp.flowfree.enums.ResultadoNivel;
 import jp.flowfree.enums.TipoEvento;
 import jp.flowfree.hilos.EventoJuego;
 import jp.flowfree.hilos.HiloLogica;
@@ -312,7 +313,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
     @Override
     public void alLlegarLimiteFallos() {
-        perderNivel("Llegaste al límite de fallos.");
+        perderNivel("Llegaste al límite de fallos.", ResultadoNivel.FALLOS);
     }
 
     @Override
@@ -323,7 +324,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
     @Override
     public void alAgotarseTiempo() {
-        perderNivel("Se acabó el tiempo.");
+        perderNivel("Se acabó el tiempo.", ResultadoNivel.TIEMPO);
     }
 
    
@@ -337,16 +338,18 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         int puntaje = calcularPuntaje();
         partida.completarNivel(nivel, puntaje);
         guardarPartida();
+        registrarEstadisticas(ResultadoNivel.GANADO, puntaje);
         vidasAlTerminar = partida.getVidas();
 
         String detalle = "100 base + " + bonoTiempo() + " por tiempo - " + castigoFallos() + " por fallos";
         mostrarFin("¡Nivel completado!", true, String.valueOf(puntaje), detalle, true);
     }
 
-    private void perderNivel(String motivo) {
+    private void perderNivel(String motivo, ResultadoNivel resultado) {
         if (terminar() == false) {
             return;
         }
+        registrarEstadisticas(resultado, 0);
         boolean perdioTodas = partida.perderVida();
         guardarPartida();
         if (perdioTodas) {
@@ -363,6 +366,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         if (terminar() == false) {
             return;
         }
+        registrarEstadisticas(ResultadoNivel.ABANDONADO, 0);
         boolean perdioTodas = partida.perderVida();
         guardarPartida();
         if (perdioTodas) {
@@ -387,6 +391,16 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         detenerHilos();
         partida.sumarTiempo(segundosJugados);
         return true;
+    }
+
+    // Se llama una vez al terminar el nivel (antes de que la partida pueda reiniciarse)
+    private void registrarEstadisticas(ResultadoNivel resultado, int puntaje) {
+        try {
+            juego.getGestionUsuarios().registrarNivel(partida.getNumero(), juegoFlow.getNivel().getNumero(),
+                    resultado, puntaje, segundosJugados);
+        } catch (IOException e) {
+            mensaje.setText("No se pudieron guardar las estadísticas.");
+        }
     }
 
     private int calcularPuntaje() {
