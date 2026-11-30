@@ -16,16 +16,18 @@ import java.io.IOException;
 import jp.flowfree.Main;
 import jp.flowfree.modelo.Usuario;
 
-/** Cuadrícula con los 7 avatares. Al tocar uno se guarda en el perfil */
+
 public class PantallaAvatar extends Pantalla {
 
     private static final Color VERDE = new Color(0.42f, 0.80f, 0.47f, 1);
     private static final Color ROJO = new Color(1f, 0.42f, 0.42f, 1);
 
     private Image avatarEsquina;
+    private Image vistaPrevia;
     private Table[] marcos = new Table[Main.TOTAL_AVATARES];
     private Drawable bordeBlanco;
     private Label mensaje;
+    private int seleccionado;   
 
     public PantallaAvatar(Main juego) {
         super(juego);
@@ -36,8 +38,9 @@ public class PantallaAvatar extends Pantalla {
         Skin skin = juego.getSkin();
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
         bordeBlanco = skin.newDrawable("white", Color.WHITE);
+        seleccionado = numeroDe(usuario.getAvatar());
 
-        // Arriba a la derecha: nombre y avatar
+        // Arriba a la derecha: nombre y avatar guardado
         Table esquina = new Table();
         esquina.setFillParent(true);
         esquina.top().right().pad(15);
@@ -48,28 +51,36 @@ public class PantallaAvatar extends Pantalla {
 
         Table tabla = new Table();
         tabla.setFillParent(true);
-        tabla.add(new Label("Elige tu avatar", skin)).colspan(3).padBottom(30).row();
+        tabla.top().padTop(80);
+        tabla.add(new Label("Elige tu avatar", skin)).colspan(3).padBottom(15).row();
 
-        // 3 por fila: 3 + 3 + 1 (el último centrado)
+      
+        vistaPrevia = new Image(juego.getAvatar(seleccionado));
+        tabla.add(vistaPrevia).colspan(3).size(130).row();
+        Label textoVista = new Label("Vista previa", skin);
+        textoVista.setColor(0.6f, 0.6f, 0.6f, 1);
+        tabla.add(textoVista).colspan(3).padTop(5).padBottom(10).row();
+
+       
         for (int i = 0; i < Main.TOTAL_AVATARES; i++) {
             final int numero = i + 1;
 
-            // El marco es una tabla con relleno: cuando tiene fondo blanco se ve como borde
+            
             Table marco = new Table();
             marco.pad(5);
-            marco.add(new Image(juego.getAvatar(numero))).size(100);
+            marco.add(new Image(juego.getAvatar(numero))).size(76);
             marco.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent evento, float x, float y) {
-                    elegir(numero);
+                    seleccionar(numero);
                 }
             });
             marcos[i] = marco;
 
             if (numero == Main.TOTAL_AVATARES) {
-                tabla.add(marco).colspan(3).padTop(10);
+                tabla.add(marco).colspan(3).padTop(4);
             } else {
-                tabla.add(marco).pad(10);
+                tabla.add(marco).pad(8);
             }
             if (numero % 3 == 0) {
                 tabla.row();
@@ -77,8 +88,11 @@ public class PantallaAvatar extends Pantalla {
         }
         tabla.row();
 
+        TextButton botonConfirmar = new TextButton("Confirmar", skin);
+        tabla.add(botonConfirmar).colspan(3).width(300).height(40).padTop(18).row();
+
         mensaje = new Label("", skin);
-        tabla.add(mensaje).colspan(3).padTop(25).row();
+        tabla.add(mensaje).colspan(3).padTop(12).row();
         escenario.addActor(tabla);
 
         Table abajo = new Table();
@@ -88,6 +102,13 @@ public class PantallaAvatar extends Pantalla {
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
+        botonConfirmar.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                confirmar();
+            }
+        });
+
         botonVolver.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
@@ -95,12 +116,21 @@ public class PantallaAvatar extends Pantalla {
             }
         });
 
-        marcarElegido();
+        marcarSeleccionado();
     }
 
-    private void elegir(int numero) {
+    // Solo marca y muestra la vista previa: todavía no guarda
+    private void seleccionar(int numero) {
+        seleccionado = numero;
+        vistaPrevia.setDrawable(new TextureRegionDrawable(juego.getAvatar(numero)));
+        marcarSeleccionado();
+        mensaje.setText("");
+    }
+
+    // Guarda el seleccionado en el perfil
+    private void confirmar() {
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
-        usuario.setAvatar("avatar" + numero);
+        usuario.setAvatar("avatar" + seleccionado);
         try {
             juego.getGestionUsuarios().guardarPerfil();
         } catch (IOException e) {
@@ -108,21 +138,29 @@ public class PantallaAvatar extends Pantalla {
             mensaje.setColor(ROJO);
             return;
         }
-        marcarElegido();
-        avatarEsquina.setDrawable(new TextureRegionDrawable(juego.getAvatar(numero)));
+        avatarEsquina.setDrawable(new TextureRegionDrawable(juego.getAvatar(seleccionado)));
         mensaje.setText("Avatar guardado.");
         mensaje.setColor(VERDE);
     }
 
-    // Pone el borde blanco solo al avatar que tiene el usuario
-    private void marcarElegido() {
-        String elegido = juego.getGestionUsuarios().getUsuarioActual().getAvatar();
+    // Pone el borde blanco solo al seleccionado
+    private void marcarSeleccionado() {
         for (int i = 0; i < Main.TOTAL_AVATARES; i++) {
-            if (elegido.equals("avatar" + (i + 1))) {
+            if (i + 1 == seleccionado) {
                 marcos[i].setBackground(bordeBlanco);
             } else {
                 marcos[i].setBackground((Drawable) null);
             }
         }
+    }
+
+    // "avatar4" -> 4
+    private int numeroDe(String avatar) {
+        for (int i = 1; i <= Main.TOTAL_AVATARES; i++) {
+            if (avatar.equals("avatar" + i)) {
+                return i;
+            }
+        }
+        return 1;
     }
 }
