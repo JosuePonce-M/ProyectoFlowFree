@@ -2,6 +2,7 @@ package jp.flowfree;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import java.util.Stack;
@@ -9,19 +10,31 @@ import jp.flowfree.ventanas.Pantalla;
 import jp.flowfree.ventanas.PantallaLogin;
 import java.io.IOException;
 import jp.flowfree.datos.GestionUsuarios ;
+import jp.flowfree.audio.GestorAudio;
 
 public class Main extends Game {
 
     private Skin skin; 
 
+    // Los 7 avatares se cargan una sola vez y los usan todas las pantallas
+    public static final int TOTAL_AVATARES = 7;
+    private Texture[] avatares = new Texture[TOTAL_AVATARES];
+
     
     private Stack<Pantalla> pila = new Stack<>();
      private GestionUsuarios gestionUsuarios;
+    private GestorAudio audio;
 
     @Override
     public void create() {
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
          gestionUsuarios = new GestionUsuarios();
+        audio = new GestorAudio();   
+
+        for (int i = 0; i < TOTAL_AVATARES; i++) {
+            avatares[i] = new Texture(Gdx.files.internal("avatares/avatar" + (i + 1) + ".png"));
+            avatares[i].setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);   
+        }
         
         TextField.TextFieldStyle estiloCaja = skin.get(TextField.TextFieldStyle.class);
         estiloCaja.background.setLeftWidth(10);
@@ -83,8 +96,30 @@ public class Main extends Game {
             pila.pop().dispose();
         }
         skin.dispose();
+        audio.dispose();
+        for (Texture avatar : avatares) {
+            avatar.dispose();
+        }
         
     }
+ 
+    public Texture getAvatar(String nombre) {
+        for (int i = 0; i < TOTAL_AVATARES; i++) {
+            if (nombre.equals("avatar" + (i + 1))) {
+                return avatares[i];
+            }
+        }
+        return avatares[0];  
+    }
+
+    public Texture getAvatar(int numero) {
+        return avatares[numero - 1];
+    }
+
+    public GestorAudio getAudio() {
+        return audio;
+    }
+
     public GestionUsuarios getGestionUsuarios() {
         return gestionUsuarios;
     }
