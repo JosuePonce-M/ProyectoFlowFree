@@ -10,10 +10,7 @@ import jp.flowfree.enums.TipoSonido;
 import jp.flowfree.juego.JuegoFlowFree;
 import jp.flowfree.juego.Nivel;
 
-/**
- * 
- * y aplica las reglas del juego: avanzar, cortar, fallos y victoria.
- */
+
 public class HiloLogica extends HiloJuego {
 
    
@@ -63,7 +60,7 @@ public class HiloLogica extends HiloJuego {
         }
         avisar(TipoAviso.TABLERO);
 
-        // Sonidos: el hilo de lógica le pasa el pedido a la cola del hilo de audio
+        // Sonidos
         if (juego.getFallos() > fallosAntes) {
             audio.sonar(TipoSonido.FALLO);
         }

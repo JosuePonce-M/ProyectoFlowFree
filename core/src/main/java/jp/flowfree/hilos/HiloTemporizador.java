@@ -2,10 +2,10 @@ package jp.flowfree.hilos;
 
 import com.badlogic.gdx.Gdx;
 
-/** Lleva el tiempo del nivel y avisa cada segundo y cuando se agota */
+
 public class HiloTemporizador extends HiloJuego {
 
-    private final int limite;          // 0 = el nivel no tiene tiempo límite
+    private final int limite;       
     private final AvisosJuego avisos;
     private int segundos = 0;
     private int milisegundos = 0;
