@@ -66,7 +66,7 @@ public class MenuPrincipal extends Pantalla {
         ChangeListener proximamente = new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                mensaje.setText("Esta opción la hacemos más adelante");
+               
             }
         };
        
@@ -119,8 +119,9 @@ public class MenuPrincipal extends Pantalla {
         avatar.setDrawable(new TextureRegionDrawable(juego.getAvatar(actual.getAvatar())));
     }
 
-    /** Guarda todo, cierra la sesión  */
+  
     private void cerrarSesion() {
+        juego.getAudio().detenerTodo();
         try {
             juego.getGestionUsuarios().cerrarSesion();
         } catch (IOException e) {
