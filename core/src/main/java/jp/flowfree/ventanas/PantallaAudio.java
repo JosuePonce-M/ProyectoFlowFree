@@ -1,0 +1,234 @@
+package jp.flowfree.ventanas;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import java.io.IOException;
+import jp.flowfree.Main;
+import jp.flowfree.audio.GestorAudio;
+import jp.flowfree.enums.TipoSonido;
+import jp.flowfree.modelo.Preferencias;
+import jp.flowfree.modelo.Usuario;
+
+
+public class PantallaAudio extends Pantalla {
+
+    private static final Color AZUL = new Color(0.22f, 0.54f, 0.87f, 1);
+    private static final Color GRIS = new Color(0.6f, 0.6f, 0.6f, 1);
+    private static final Color ROJO = new Color(1f, 0.42f, 0.42f, 1);
+
+    private TextButton[] botonesPista = new TextButton[GestorAudio.TOTAL_PISTAS];
+    private TextButton[] botonesEscuchar = new TextButton[GestorAudio.TOTAL_PISTAS];
+    private Label textoVolumenMusica;
+    private Label textoVolumenEfectos;
+    private Label mensaje;
+
+    public PantallaAudio(Main juego) {
+        super(juego);
+    }
+
+    @Override
+    public void construir() {
+        Skin skin = juego.getSkin();
+        Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
+        Preferencias preferencias = juego.getGestionUsuarios().getPreferencias();
+        final GestorAudio audio = juego.getAudio();
+
+        Table esquina = new Table();
+        esquina.setFillParent(true);
+        esquina.top().right().pad(15);
+        esquina.add(new Label(usuario.getNombreCompleto(), skin)).padRight(8);
+        esquina.add(crearAvatar(usuario)).size(36);
+        escenario.addActor(esquina);
+
+        Table tabla = new Table();
+        tabla.setFillParent(true);
+        tabla.top().padTop(75);
+        tabla.add(new Label("Audio", skin)).colspan(2).padBottom(15).row();
+
+        Label textoPistas = new Label("Música del menú y del mapa", skin);
+        textoPistas.setColor(GRIS);
+        tabla.add(textoPistas).colspan(2).left().padBottom(5).row();
+
+      
+        for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {
+            final int numero = i + 1;
+            String nombre = GestorAudio.NOMBRES_PISTAS[i];
+            if (audio.existePista(numero) == false) {
+                nombre = nombre + " (sin archivo)";
+            }
+            TextButton botonPista = new TextButton(nombre, skin);
+            TextButton botonEscuchar = new TextButton("Escuchar", skin);
+            tabla.add(botonPista).width(250).height(34).padBottom(5).padRight(5);
+            tabla.add(botonEscuchar).width(95).height(34).padBottom(5).row();
+            botonesPista[i] = botonPista;
+            botonesEscuchar[i] = botonEscuchar;
+
+            botonPista.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent evento, Actor actor) {
+                    if (revisarArchivo(numero) == false) {
+                        return;
+                    }
+                    audio.elegirPista(numero);
+                    guardar();
+                    actualizarPistas();
+                }
+            });
+
+            botonEscuchar.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent evento, Actor actor) {
+                    if (revisarArchivo(numero) == false) {
+                        return;
+                    }
+                    if (audio.getVistaPrevia() == numero) {
+                        audio.detenerVistaPrevia();
+                    } else {
+                        audio.escucharVistaPrevia(numero);
+                    }
+                    actualizarPistas();
+                }
+            });
+        }
+
+        // Música y silencio
+        final CheckBox casillaMusica = new CheckBox(" Música activada", skin);
+        casillaMusica.setChecked(preferencias.isMusicaActiva());
+        final CheckBox casillaSilencio = new CheckBox(" Silenciar todo", skin);
+        casillaSilencio.setChecked(preferencias.isSilencio());
+        tabla.add(casillaMusica).colspan(2).left().padTop(12).row();
+        tabla.add(casillaSilencio).colspan(2).left().padTop(6).row();
+
+        // Volúmenes por separado
+        textoVolumenMusica = new Label("", skin);
+        textoVolumenMusica.setColor(GRIS);
+        final Slider barraMusica = new Slider(0, 1, 0.05f, false, skin);
+        barraMusica.setValue(preferencias.getVolumenMusica());
+        tabla.add(textoVolumenMusica).colspan(2).left().padTop(15).row();
+        tabla.add(barraMusica).colspan(2).width(350).row();
+
+        textoVolumenEfectos = new Label("", skin);
+        textoVolumenEfectos.setColor(GRIS);
+        final Slider barraEfectos = new Slider(0, 1, 0.05f, false, skin);
+        barraEfectos.setValue(preferencias.getVolumenEfectos());
+        tabla.add(textoVolumenEfectos).colspan(2).left().padTop(10).row();
+        tabla.add(barraEfectos).colspan(2).width(350).row();
+
+        mensaje = new Label("", skin);
+        mensaje.setColor(ROJO);
+        tabla.add(mensaje).colspan(2).padTop(12).row();
+        escenario.addActor(tabla);
+
+        Table abajo = new Table();
+        abajo.setFillParent(true);
+        abajo.bottom().right().pad(15);
+        TextButton botonVolver = new TextButton("Volver", skin);
+        abajo.add(botonVolver).width(110).height(40);
+        escenario.addActor(abajo);
+
+        casillaMusica.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                audio.setMusicaActiva(casillaMusica.isChecked());
+                guardar();
+            }
+        });
+
+        casillaSilencio.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                audio.setSilencio(casillaSilencio.isChecked());
+                guardar();
+            }
+        });
+
+      
+        barraMusica.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                audio.setVolumenMusica(barraMusica.getValue());
+                actualizarTextosVolumen(barraMusica.getValue(), barraEfectos.getValue());
+                if (barraMusica.isDragging() == false) {
+                    guardar();
+                }
+            }
+        });
+
+        barraEfectos.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                audio.setVolumenEfectos(barraEfectos.getValue());
+                actualizarTextosVolumen(barraMusica.getValue(), barraEfectos.getValue());
+                if (barraEfectos.isDragging() == false) {
+                    audio.sonar(TipoSonido.CLIC);   
+                    guardar();
+                }
+            }
+        });
+
+        botonVolver.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.regresar();
+            }
+        });
+
+        actualizarPistas();
+        actualizarTextosVolumen(barraMusica.getValue(), barraEfectos.getValue());
+    }
+
+    private boolean revisarArchivo(int numero) {
+        if (juego.getAudio().existePista(numero)) {
+            mensaje.setText("");
+            return true;
+        }
+        mensaje.setText("Falta el archivo de esa pista en assets/audio.");
+        return false;
+    }
+
+    // La elegida en azul; la que está en vista previa dice "Detener"
+    private void actualizarPistas() {
+        int elegida = juego.getGestionUsuarios().getPreferencias().getPistaMenu();
+        int vista = juego.getAudio().getVistaPrevia();
+        for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {
+            if (i + 1 == elegida) {
+                botonesPista[i].setColor(AZUL);
+            } else {
+                botonesPista[i].setColor(Color.WHITE);
+            }
+            if (i + 1 == vista) {
+                botonesEscuchar[i].setText("Detener");
+            } else {
+                botonesEscuchar[i].setText("Escuchar");
+            }
+        }
+    }
+
+    private void actualizarTextosVolumen(float musica, float efectos) {
+        textoVolumenMusica.setText("Volumen de la música: " + Math.round(musica * 100) + "%");
+        textoVolumenEfectos.setText("Volumen de los efectos: " + Math.round(efectos * 100) + "%");
+    }
+
+    private void guardar() {
+        try {
+            juego.getGestionUsuarios().guardarPreferencias();
+        } catch (IOException e) {
+            mensaje.setText("No se pudo guardar la configuración.");
+        }
+    }
+
+    // Al salir de la pantalla se corta la vista previa y vuelve la pista elegida
+    @Override
+    public void hide() {
+        super.hide();
+        juego.getAudio().detenerVistaPrevia();
+        guardar();
+    }
+}
