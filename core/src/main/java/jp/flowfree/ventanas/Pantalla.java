@@ -3,12 +3,17 @@ package jp.flowfree.ventanas;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import jp.flowfree.Main;
+import jp.flowfree.enums.TipoSonido;
 import jp.flowfree.modelo.Usuario;
 
 
@@ -21,6 +26,27 @@ public abstract class Pantalla implements Screen {
     public Pantalla(Main juego) {
         this.juego = juego;
         this.escenario = new Stage(new FitViewport(450, 800));
+
+        // Sonido de clic en cualquier botón de cualquier pantalla
+        escenario.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent evento, float x, float y) {
+                if (esBoton(evento.getTarget())) {
+                    juego.getAudio().sonar(TipoSonido.CLIC);
+                }
+            }
+        });
+    }
+
+    // Recursiva
+    private boolean esBoton(Actor actor) {
+        if (actor == null) {
+            return false;
+        }
+        if (actor instanceof Button) {
+            return true;
+        }
+        return esBoton(actor.getParent());
     }
 
   
@@ -77,11 +103,7 @@ public abstract class Pantalla implements Screen {
         return new Image(juego.getAvatar(usuario.getAvatar()));
     }
 
-    /**
-     * Muestra una ventana de confirmación con los botones "Sí" y "Cancelar".
-     * Si el usuario elige "Sí", se ejecuta lo que viene en alAceptar.
-     * Cualquier pantalla hija la puede usar.
-     */
+   
     protected void confirmar(String titulo, String pregunta, final Runnable alAceptar) {
         Dialog dialogo = new Dialog(titulo, juego.getSkin()) {
             @Override
@@ -101,10 +123,6 @@ public abstract class Pantalla implements Screen {
         dialogo.show(escenario);
     }
 
-    /**
-     * Muestra una ventana con un mensaje y un solo botón "Aceptar".
-     * Al darle Aceptar se ejecuta lo que viene en alAceptar.
-     */
     protected void avisar(String titulo, String mensaje, final Runnable alAceptar) {
         Dialog dialogo = new Dialog(titulo, juego.getSkin()) {
             @Override
