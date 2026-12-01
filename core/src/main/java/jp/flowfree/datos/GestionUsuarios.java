@@ -27,7 +27,7 @@ public class GestionUsuarios {
     private Usuario usuarioActual;
     private Preferencias preferencias;
     private Estadisticas estadisticas;
-    private long sesionAnterior;   // la sesión de antes, para mostrarla en Datos personales
+    private long sesionAnterior;   
 
     // Crea una cuenta nueva
     public void registrar(String nombreUsuario, String nombreCompleto, String contrasena, String confirmacion)
@@ -49,11 +49,11 @@ public class GestionUsuarios {
         }
         //  La contraseña debe cumplir los 5 requisitos
         if (ValidarContrasena.esValida(contrasena) == false) {
-            throw new ContrasenaInvalidaException("La contraseña no cumple todos los requisitos.");
+            throw new ContrasenaInvalidaException("error.requisitos");
         }
    
         if (contrasena.equals(confirmacion) == false) {
-            throw new ContrasenaInvalidaException("Las contraseñas no coinciden.");
+            throw new ContrasenaInvalidaException("error.noCoinciden");
         }
 
         // se crea la carpeta y sus archivos
@@ -214,10 +214,10 @@ public class GestionUsuarios {
             throw new ContrasenaIncorrectaException();
         }
         if (ValidarContrasena.esValida(nueva) == false) {
-            throw new ContrasenaInvalidaException("La contraseña no cumple todos los requisitos.");
+            throw new ContrasenaInvalidaException("error.requisitos");
         }
         if (nueva.equals(confirmacion) == false) {
-            throw new ContrasenaInvalidaException("Las contraseñas no coinciden.");
+            throw new ContrasenaInvalidaException("error.noCoinciden");
         }
         usuarioActual.cambiarContrasena(nueva);
         guardarPerfil();
