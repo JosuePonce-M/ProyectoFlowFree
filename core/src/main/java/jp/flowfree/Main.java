@@ -5,6 +5,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.utils.I18NBundle;
+import java.util.Locale;
 import java.util.Stack;
 import jp.flowfree.ventanas.Pantalla;
 import jp.flowfree.ventanas.PantallaLogin;
@@ -15,6 +17,10 @@ import jp.flowfree.audio.GestorAudio;
 public class Main extends Game {
 
     private Skin skin; 
+
+    // Idiomas
+    private I18NBundle textos;
+    private String idioma;
 
     // Los 7 avatares se cargan una sola vez y los usan todas las pantallas
     public static final int TOTAL_AVATARES = 7;
@@ -28,6 +34,11 @@ public class Main extends Game {
     @Override
     public void create() {
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+
+        I18NBundle.setSimpleFormatter(true);           
+        I18NBundle.setExceptionOnMissingKey(false);    
+        idioma = "es";   
+        cargarTextos();
          gestionUsuarios = new GestionUsuarios();
         audio = new GestorAudio();   
 
@@ -114,6 +125,31 @@ public class Main extends Game {
 
     public Texture getAvatar(int numero) {
         return avatares[numero - 1];
+    }
+
+    // Idioma 
+
+ 
+    public void cambiarIdioma(String codigo) {
+        idioma = codigo;
+        cargarTextos();
+    }
+
+    private void cargarTextos() {
+        textos = I18NBundle.createBundle(Gdx.files.internal("diccionario/textos"), Locale.forLanguageTag(idioma), "UTF-8");
+    }
+
+       public String texto(String clave) {
+        return textos.get(clave);
+    }
+
+  
+    public String texto(String clave, Object... datos) {
+        return textos.format(clave, datos);
+    }
+
+    public String getIdioma() {
+        return idioma;
     }
 
     public GestorAudio getAudio() {
