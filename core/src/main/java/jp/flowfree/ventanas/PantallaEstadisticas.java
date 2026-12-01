@@ -54,8 +54,8 @@ public class PantallaEstadisticas extends Pantalla {
         tabla.top().padTop(75);
 
         // Pestañas
-        pestanaMias = new TextButton("Mis estadísticas", skin);
-        pestanaRanking = new TextButton("Ranking", skin);
+        pestanaMias = new TextButton(juego.texto("estad.mias"), skin);
+        pestanaRanking = new TextButton(juego.texto("estad.ranking"), skin);
         Table pestanas = new Table();
         pestanas.add(pestanaMias).width(200).height(40);
         pestanas.add(pestanaRanking).width(200).height(40);
@@ -68,7 +68,7 @@ public class PantallaEstadisticas extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -105,13 +105,13 @@ public class PantallaEstadisticas extends Pantalla {
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         contenido.clearChildren();
-        agregarDato("Partidas jugadas", String.valueOf(estadisticas.getPartidasJugadas()), skin);
-        agregarDato("Niveles completados", String.valueOf(estadisticas.getNivelesCompletados()), skin);
-        agregarDato("Tiempo promedio por nivel", reloj(estadisticas.getTiempoPromedio()), skin);
-        agregarDato("Tiempo total jugado", tiempoLargo(estadisticas.getTiempoTotalJugado()), skin);
-        agregarDato("Puntaje general", String.valueOf(usuario.getPuntajeGeneral()), skin);
+        agregarDato(juego.texto("estad.partidasJugadas"), String.valueOf(estadisticas.getPartidasJugadas()), skin);
+        agregarDato(juego.texto("estad.nivelesCompletados"), String.valueOf(estadisticas.getNivelesCompletados()), skin);
+        agregarDato(juego.texto("estad.tiempoPromedio"), reloj(estadisticas.getTiempoPromedio()), skin);
+        agregarDato(juego.texto("estad.tiempoTotal"), tiempoLargo(estadisticas.getTiempoTotalJugado()), skin);
+        agregarDato(juego.texto("estad.puntajeGeneral"), String.valueOf(usuario.getPuntajeGeneral()), skin);
 
-        Label titulo = new Label("Historial", skin);
+        Label titulo = new Label(juego.texto("estad.historial"), skin);
         titulo.setColor(GRIS);
         contenido.add(titulo).colspan(2).left().padTop(20).padBottom(5).row();
 
@@ -120,7 +120,7 @@ public class PantallaEstadisticas extends Pantalla {
         lista.top();
         ArrayList<RegistroPartida> historial = estadisticas.getHistorial();
         if (historial.isEmpty()) {
-            lista.add(new Label("Todavía no has jugado ningún nivel.", skin)).pad(10);
+            lista.add(new Label(juego.texto("estad.sinHistorial"), skin)).pad(10);
         }
         for (RegistroPartida registro : historial) {
             agregarRegistro(lista, registro, skin);
@@ -140,7 +140,7 @@ public class PantallaEstadisticas extends Pantalla {
 
     private void agregarRegistro(Table lista, RegistroPartida registro, Skin skin) {
         String cuando = formatoFecha.format(new Date(registro.getFecha()))
-                + "  P" + registro.getNumeroPartida() + "  Niv " + registro.getNivel();
+                + "  " + juego.texto("estad.partidaNivel", registro.getNumeroPartida(), registro.getNivel());
         Label textoResultado = new Label(textoResultado(registro), skin);
         if (registro.getResultado() == ResultadoNivel.GANADO) {
             textoResultado.setColor(VERDE);
@@ -155,13 +155,13 @@ public class PantallaEstadisticas extends Pantalla {
     private String textoResultado(RegistroPartida registro) {
         switch (registro.getResultado()) {
             case GANADO:
-                return "Ganado +" + registro.getPuntaje();
+                return juego.texto("estad.ganado", registro.getPuntaje());
             case TIEMPO:
-                return "Tiempo";
+                return juego.texto("estad.tiempo");
             case FALLOS:
-                return "Fallos";
+                return juego.texto("estad.fallos");
             default:
-                return "Abandonado";
+                return juego.texto("estad.abandonado");
         }
     }
 
@@ -187,7 +187,7 @@ public class PantallaEstadisticas extends Pantalla {
         }
         
         if (miPosicion > TOP) {
-            Label texto = new Label("Tu posición: " + miPosicion + " de " + ranking.size(), skin);
+            Label texto = new Label(juego.texto("estad.tuPosicion", miPosicion, ranking.size()), skin);
             texto.setColor(GRIS);
             contenido.add(texto).padTop(15).row();
         }
@@ -200,7 +200,7 @@ public class PantallaEstadisticas extends Pantalla {
         }
         String nombre = jugador.getNombreCompleto();
         if (esYo) {
-            nombre = nombre + " (tú)";
+            nombre = nombre + " (" + juego.texto("estad.tu") + ")";
         }
         fila.add(new Label(String.valueOf(posicion), skin)).width(30).padLeft(8);
         fila.add(new Image(juego.getAvatar(jugador.getAvatar()))).size(28).padRight(10);

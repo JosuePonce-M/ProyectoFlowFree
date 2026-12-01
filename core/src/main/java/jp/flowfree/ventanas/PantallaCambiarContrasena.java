@@ -42,19 +42,19 @@ public class PantallaCambiarContrasena extends Pantalla {
 
         Table tabla = new Table();
         tabla.setFillParent(true);
-        tabla.add(new Label("Cambiar contraseña", skin)).padBottom(30).row();
+        tabla.add(new Label(juego.texto("datos.cambiarContrasena"), skin)).padBottom(30).row();
 
-        campoActual = agregarCampo(tabla, "Contraseña actual", skin);
-        campoNueva = agregarCampo(tabla, "Nueva contraseña", skin);
+        campoActual = agregarCampo(tabla, juego.texto("contrasena.actual"), skin);
+        campoNueva = agregarCampo(tabla, juego.texto("contrasena.nueva"), skin);
 
-        // Los mismos requisitos del registro
-        Label requisitos = new Label("Mínimo 8 caracteres, una mayúscula,\nuna minúscula, un número y un símbolo.", skin);
+     
+        Label requisitos = new Label(juego.texto("contrasena.requisitos"), skin);
         requisitos.setColor(GRIS);
         tabla.add(requisitos).left().padBottom(15).row();
 
-        campoConfirmar = agregarCampo(tabla, "Confirmar nueva contraseña", skin);
+        campoConfirmar = agregarCampo(tabla, juego.texto("contrasena.confirmarNueva"), skin);
 
-        TextButton botonGuardar = new TextButton("Guardar", skin);
+        TextButton botonGuardar = new TextButton(juego.texto("comun.guardar"), skin);
         tabla.add(botonGuardar).width(300).height(40).padTop(10).row();
 
         mensaje = new Label("", skin);
@@ -65,7 +65,7 @@ public class PantallaCambiarContrasena extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -98,13 +98,13 @@ public class PantallaCambiarContrasena extends Pantalla {
             juego.getGestionUsuarios().cambiarContrasena(
                     campoActual.getText(), campoNueva.getText(), campoConfirmar.getText());
         } catch (FlowFreeException e) {
-            mensaje.setText(e.getMessage());
+            mensaje.setText(juego.texto(e.getMessage()));
             return;
         } catch (IOException e) {
-            mensaje.setText("No se pudo guardar la contraseña.");
+            mensaje.setText(juego.texto("error.guardarContrasena"));
             return;
         }
-        avisar("Contraseña cambiada", "Tu contraseña se cambió correctamente.", new Runnable() {
+        avisar(juego.texto("contrasena.cambiada"), juego.texto("contrasena.cambiadaTexto"), new Runnable() {
             @Override
             public void run() {
                 juego.regresar();

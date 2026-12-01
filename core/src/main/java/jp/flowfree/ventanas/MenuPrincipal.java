@@ -45,11 +45,11 @@ public class MenuPrincipal extends Pantalla {
 
         tabla.add(new Label("Flow Free", skin)).padBottom(40).row();
 
-        TextButton botonJugar = new TextButton("Jugar", skin);
-        TextButton botonConfiguracion = new TextButton("Configuración", skin);
-        TextButton botonEstadisticas = new TextButton("Estadísticas y ranking", skin);
-        TextButton botonCerrarSesion = new TextButton("Cerrar sesión", skin);
-        TextButton botonSalir = new TextButton("Salir", skin);
+        TextButton botonJugar = new TextButton(juego.texto("menu.jugar"), skin);
+        TextButton botonConfiguracion = new TextButton(juego.texto("menu.configuracion"), skin);
+        TextButton botonEstadisticas = new TextButton(juego.texto("menu.estadisticas"), skin);
+        TextButton botonCerrarSesion = new TextButton(juego.texto("menu.cerrarSesion"), skin);
+        TextButton botonSalir = new TextButton(juego.texto("comun.salir"), skin);
 
         tabla.add(botonJugar).width(300).height(40).padBottom(15).row();
         tabla.add(botonConfiguracion).width(300).height(40).padBottom(15).row();
@@ -86,7 +86,7 @@ public class MenuPrincipal extends Pantalla {
         botonCerrarSesion.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                confirmar("Cerrar sesión", "¿Seguro que quieres cerrar sesión?", new Runnable() {
+                confirmar(juego.texto("menu.cerrarSesion"), juego.texto("menu.confirmarCerrarSesion"), new Runnable() {
                     @Override
                     public void run() {
                         cerrarSesion();
@@ -98,7 +98,7 @@ public class MenuPrincipal extends Pantalla {
         botonSalir.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                confirmar("Salir", "¿Seguro que quieres salir del juego?", new Runnable() {
+                confirmar(juego.texto("comun.salir"), juego.texto("comun.confirmarSalir"), new Runnable() {
                     @Override
                     public void run() {
                         Gdx.app.exit();
@@ -121,6 +121,7 @@ public class MenuPrincipal extends Pantalla {
   
     private void cerrarSesion() {
         juego.getAudio().detenerTodo();
+        juego.cambiarIdioma("es");   // sin sesión, vuelve al idioma por defecto
         try {
             juego.getGestionUsuarios().cerrarSesion();
         } catch (IOException e) {

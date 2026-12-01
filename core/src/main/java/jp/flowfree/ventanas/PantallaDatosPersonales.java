@@ -50,20 +50,20 @@ public class PantallaDatosPersonales extends Pantalla {
 
         Table tabla = new Table();
         tabla.setFillParent(true);
-        tabla.add(new Label("Datos personales", skin)).colspan(2).padBottom(30).row();
+        tabla.add(new Label(juego.texto("config.datos"), skin)).colspan(2).padBottom(30).row();
 
         // Solo lectura
-        agregarFila(tabla, "Usuario", usuario.getNombreUsuario(), skin);
-        agregarFila(tabla, "Registro", formatoFecha.format(new Date(usuario.getFechaRegistro())), skin);
-        agregarFila(tabla, "Última sesión", textoSesionAnterior(gestion.getSesionAnterior()), skin);
+        agregarFila(tabla, juego.texto("comun.usuario"), usuario.getNombreUsuario(), skin);
+        agregarFila(tabla, juego.texto("datos.registro"), formatoFecha.format(new Date(usuario.getFechaRegistro())), skin);
+        agregarFila(tabla, juego.texto("datos.ultimaSesion"), textoSesionAnterior(gestion.getSesionAnterior()), skin);
 
         // Editable
-        tabla.add(new Label("Nombre completo", skin)).colspan(2).left().padTop(25).row();
+        tabla.add(new Label(juego.texto("comun.nombreCompleto"), skin)).colspan(2).left().padTop(25).row();
         campoNombre = new TextField(usuario.getNombreCompleto(), skin);
         tabla.add(campoNombre).colspan(2).width(300).height(30).padBottom(10).row();
 
-        TextButton botonGuardarNombre = new TextButton("Guardar nombre", skin);
-        TextButton botonContrasena = new TextButton("Cambiar contraseña", skin);
+        TextButton botonGuardarNombre = new TextButton(juego.texto("datos.guardarNombre"), skin);
+        TextButton botonContrasena = new TextButton(juego.texto("datos.cambiarContrasena"), skin);
         tabla.add(botonGuardarNombre).colspan(2).width(300).height(40).padBottom(25).row();
         tabla.add(botonContrasena).colspan(2).width(300).height(40).row();
 
@@ -75,9 +75,9 @@ public class PantallaDatosPersonales extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().pad(15);
-        TextButton botonEliminar = new TextButton("Eliminar cuenta", skin);
+        TextButton botonEliminar = new TextButton(juego.texto("datos.eliminarCuenta"), skin);
         botonEliminar.getLabel().setColor(ROJO);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonEliminar).width(150).height(40).expandX().left();
         abajo.add(botonVolver).width(110).height(40).expandX().right();
         escenario.addActor(abajo);
@@ -100,8 +100,8 @@ public class PantallaDatosPersonales extends Pantalla {
         botonEliminar.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                confirmar("Eliminar cuenta",
-                        "¿Seguro que quieres eliminar tu cuenta?\nSe borrarán tus partidas y estadísticas.",
+                confirmar(juego.texto("datos.eliminarCuenta"),
+                        juego.texto("datos.confirmarEliminar"),
                         new Runnable() {
                     @Override
                     public void run() {
@@ -128,7 +128,7 @@ public class PantallaDatosPersonales extends Pantalla {
 
     private String textoSesionAnterior(long fecha) {
         if (fecha == 0) {
-            return "Primera sesión";
+            return juego.texto("datos.primeraSesion");
         }
         return formatoFecha.format(new Date(fecha));
     }
@@ -137,14 +137,14 @@ public class PantallaDatosPersonales extends Pantalla {
         try {
             juego.getGestionUsuarios().cambiarNombre(campoNombre.getText());
         } catch (FlowFreeException e) {
-            mostrarMensaje(e.getMessage(), ROJO);
+            mostrarMensaje(juego.texto(e.getMessage()), ROJO);
             return;
         } catch (IOException e) {
-            mostrarMensaje("No se pudo guardar el nombre.", ROJO);
+            mostrarMensaje(juego.texto("error.guardarNombre"), ROJO);
             return;
         }
         nombre.setText(juego.getGestionUsuarios().getUsuarioActual().getNombreCompleto());
-        mostrarMensaje("Nombre guardado.", VERDE);
+        mostrarMensaje(juego.texto("datos.nombreGuardado"), VERDE);
     }
 
     // Segunda confirmación: escribir la contraseña
@@ -154,7 +154,7 @@ public class PantallaDatosPersonales extends Pantalla {
         campo.setPasswordMode(true);
         campo.setPasswordCharacter('*');
 
-        Dialog dialogo = new Dialog("Confirmar eliminación", skin) {
+        Dialog dialogo = new Dialog(juego.texto("datos.confirmarEliminacion"), skin) {
             @Override
             protected void result(Object respuesta) {
                 if (Boolean.TRUE.equals(respuesta)) {
@@ -163,12 +163,12 @@ public class PantallaDatosPersonales extends Pantalla {
             }
         };
         dialogo.getContentTable().pad(15);
-        dialogo.getContentTable().add(new Label("Escribe tu contraseña para confirmar:", skin)).row();
+        dialogo.getContentTable().add(new Label(juego.texto("datos.escribeContrasena"), skin)).row();
         dialogo.getContentTable().add(campo).width(250).height(30).padTop(10);
         dialogo.getButtonTable().pad(0, 15, 15, 15);
         dialogo.getButtonTable().defaults().width(100).height(32).padLeft(15).padRight(15);
-        dialogo.button("Eliminar", true);
-        dialogo.button("Cancelar", false);
+        dialogo.button(juego.texto("comun.eliminar"), true);
+        dialogo.button(juego.texto("comun.cancelar"), false);
         dialogo.show(escenario);
         escenario.setKeyboardFocus(campo);
     }
@@ -177,10 +177,11 @@ public class PantallaDatosPersonales extends Pantalla {
         try {
             juego.getGestionUsuarios().eliminarCuenta(contrasena);
         } catch (FlowFreeException e) {
-            mostrarMensaje(e.getMessage() + " No se eliminó la cuenta.", ROJO);
+            mostrarMensaje(juego.texto(e.getMessage()) + " " + juego.texto("datos.noEliminada"), ROJO);
             return;
         }
         juego.getAudio().detenerTodo();
+        juego.cambiarIdioma("es");   
         juego.reiniciarPantallas(new PantallaLogin(juego));
     }
 

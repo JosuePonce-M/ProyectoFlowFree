@@ -76,7 +76,7 @@ public class PantallaMapaNiveles extends Pantalla {
         Table izquierda = new Table();
         izquierda.setFillParent(true);
         izquierda.top().left().pad(15);
-        izquierda.add(new Label("Partida " + partida.getNumero(), skin));
+        izquierda.add(new Label(juego.texto("partidas.partida", partida.getNumero()), skin));
         escenario.addActor(izquierda);
 
         // Arriba a la derecha
@@ -90,7 +90,7 @@ public class PantallaMapaNiveles extends Pantalla {
         escenario.addActor(derecha);
 
         // Título
-        Label titulo = new Label("Niveles", skin);
+        Label titulo = new Label(juego.texto("mapa.titulo"), skin);
         titulo.setFontScale(1.8f);
         titulo.setAlignment(Align.center);
         titulo.setBounds(0, 640, 450, 50);
@@ -122,7 +122,7 @@ public class PantallaMapaNiveles extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -142,16 +142,16 @@ public class PantallaMapaNiveles extends Pantalla {
     }
 
     private void actualizarTextos() {
-        puntaje.setText("Puntaje: " + partida.getPuntajeTotal());
+        puntaje.setText(juego.texto("partidas.puntaje", partida.getPuntajeTotal()));
         for (int i = 0; i < TOTAL; i++) {
-            // El número solo se ve si el nivel no está bloqueado (si no, va el candado)
+            
             numeros[i].setVisible(partida.estaBloqueado(i + 1) == false);
         }
     }
 
     private void tocarNivel(int nivel) {
         if (partida.estaBloqueado(nivel)) {
-            avisar("Nivel bloqueado", "Completa el nivel anterior.", new Runnable() {
+            avisar(juego.texto("mapa.bloqueado"), juego.texto("mapa.completaAnterior"), new Runnable() {
                 @Override
                 public void run() {
                 }
@@ -193,7 +193,7 @@ public class PantallaMapaNiveles extends Pantalla {
         dibujarVidas();
         pincel.end();
 
-        // Los textos y botones van encima de los dibujos
+        
         escenario.act(delta);
         escenario.draw();
     }

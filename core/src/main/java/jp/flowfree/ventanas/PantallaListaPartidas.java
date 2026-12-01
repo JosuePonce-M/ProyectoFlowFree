@@ -14,10 +14,7 @@ import java.util.Date;
 import jp.flowfree.Main;
 import jp.flowfree.modelo.Partida;
 
-/**
- * Lista de las 3 partidas. La misma pantalla sirve para Continuar y para Eliminar;
- * solo cambia el título y lo que pasa al tocar una partida.
- */
+
 public class PantallaListaPartidas extends Pantalla {
 
     private boolean modoContinuar;
@@ -34,9 +31,9 @@ public class PantallaListaPartidas extends Pantalla {
     public void construir() {
         Skin skin = juego.getSkin();
 
-        String textoTitulo = "Eliminar partida";
+        String textoTitulo = juego.texto("partidas.eliminar");
         if (modoContinuar) {
-            textoTitulo = "Continuar partida";
+            textoTitulo = juego.texto("partidas.continuar");
         }
 
         Table tabla = new Table();
@@ -59,7 +56,7 @@ public class PantallaListaPartidas extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -71,7 +68,7 @@ public class PantallaListaPartidas extends Pantalla {
         });
     }
 
-    // Se vuelve a llenar cada vez que se muestra (por ejemplo, al volver del mapa)
+   
     @Override
     public void show() {
         super.show();
@@ -90,12 +87,11 @@ public class PantallaListaPartidas extends Pantalla {
                     lista.add(crearTarjeta(partida)).width(360).height(100).padBottom(15).row();
                 }
             } catch (IOException e) {
-                mensaje.setText("La partida " + numero + " no se pudo leer.");
+                mensaje.setText(juego.texto("partidas.noSeLeyo", numero));
             }
         }
     }
 
-    // Tarjeta con la información básica que pide el PDF
     private Button crearTarjeta(final Partida partida) {
         Skin skin = juego.getSkin();
         Button tarjeta = new Button(skin);
@@ -104,13 +100,13 @@ public class PantallaListaPartidas extends Pantalla {
         String fecha = formatoFecha.format(new Date(partida.getFechaCreacion()));
         long minutos = partida.getTiempoJugado() / 60;
 
-        tarjeta.add(new Label("Partida " + partida.getNumero(), skin)).expandX().left();
+        tarjeta.add(new Label(juego.texto("partidas.partida", partida.getNumero()), skin)).expandX().left();
         Label etiquetaFecha = new Label(fecha, skin);
         etiquetaFecha.setColor(Color.LIGHT_GRAY);
         tarjeta.add(etiquetaFecha).right().row();
-        tarjeta.add(new Label("Nivel alcanzado: " + partida.getNivelAlcanzado(), skin)).left().padTop(6);
-        tarjeta.add(new Label("Puntaje: " + partida.getPuntajeTotal(), skin)).right().padTop(6).row();
-        tarjeta.add(new Label("Tiempo jugado: " + minutos + " min", skin)).left().padTop(4).colspan(2);
+        tarjeta.add(new Label(juego.texto("partidas.nivelAlcanzado", partida.getNivelAlcanzado()), skin)).left().padTop(6);
+        tarjeta.add(new Label(juego.texto("partidas.puntaje", partida.getPuntajeTotal()), skin)).right().padTop(6).row();
+        tarjeta.add(new Label(juego.texto("partidas.tiempoJugado", minutos), skin)).left().padTop(4).colspan(2);
 
         tarjeta.addListener(new ChangeListener() {
             @Override
@@ -121,10 +117,10 @@ public class PantallaListaPartidas extends Pantalla {
         return tarjeta;
     }
 
-    // Espacio vacío: solo texto gris, no se puede tocar
+   
     private Table crearEspacioLibre(int numero) {
         Table espacio = new Table();
-        Label texto = new Label("Partida " + numero + " - espacio libre", juego.getSkin());
+        Label texto = new Label(juego.texto("partidas.libre", numero), juego.getSkin());
         texto.setColor(Color.GRAY);
         espacio.add(texto);
         return espacio;
@@ -135,15 +131,15 @@ public class PantallaListaPartidas extends Pantalla {
             juego.AbrirPantalla(new PantallaMapaNiveles(juego, partida));
             return;
         }
-        confirmar("Eliminar partida",
-                "¿Seguro que quieres eliminar la Partida " + partida.getNumero() + "?", new Runnable() {
+        confirmar(juego.texto("partidas.eliminar"),
+                juego.texto("partidas.confirmarEliminar", partida.getNumero()), new Runnable() {
             @Override
             public void run() {
                 try {
                     juego.getGestionUsuarios().borrarPartida(partida.getNumero());
                 } catch (IOException e) {
                     llenarLista();
-                    mensaje.setText("No se pudo eliminar la partida.");
+                    mensaje.setText(juego.texto("error.eliminarPartida"));
                     return;
                 }
                 llenarLista();

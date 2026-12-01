@@ -116,10 +116,10 @@ public abstract class Pantalla implements Screen {
         dialogo.getContentTable().pad(15);
         dialogo.getButtonTable().pad(0, 15, 15, 15);
         dialogo.text(pregunta);
-        // Tamaño de los botones y espacio entre ellos
+      
         dialogo.getButtonTable().defaults().width(100).height(32).padLeft(15).padRight(15);
-        dialogo.button("Sí", true);
-        dialogo.button("Cancelar", false);
+        dialogo.button(juego.texto("comun.si"), true);
+        dialogo.button(juego.texto("comun.cancelar"), false);
         dialogo.show(escenario);
     }
 
@@ -134,7 +134,7 @@ public abstract class Pantalla implements Screen {
         dialogo.getButtonTable().pad(0, 15, 15, 15);
         dialogo.text(mensaje);
         dialogo.getButtonTable().defaults().width(100).height(32);
-        dialogo.button("Aceptar", true);
+        dialogo.button(juego.texto("comun.aceptar"), true);
         dialogo.show(escenario);
     }
 }

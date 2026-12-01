@@ -50,9 +50,9 @@ public class PantallaAudio extends Pantalla {
         Table tabla = new Table();
         tabla.setFillParent(true);
         tabla.top().padTop(75);
-        tabla.add(new Label("Audio", skin)).colspan(2).padBottom(15).row();
+        tabla.add(new Label(juego.texto("config.audio"), skin)).colspan(2).padBottom(15).row();
 
-        Label textoPistas = new Label("Música del menú y del mapa", skin);
+        Label textoPistas = new Label(juego.texto("audio.musicaMenuMapa"), skin);
         textoPistas.setColor(GRIS);
         tabla.add(textoPistas).colspan(2).left().padBottom(5).row();
 
@@ -61,10 +61,10 @@ public class PantallaAudio extends Pantalla {
             final int numero = i + 1;
             String nombre = GestorAudio.NOMBRES_PISTAS[i];
             if (audio.existePista(numero) == false) {
-                nombre = nombre + " (sin archivo)";
+                nombre = nombre + " (" + juego.texto("audio.sinArchivo") + ")";
             }
             TextButton botonPista = new TextButton(nombre, skin);
-            TextButton botonEscuchar = new TextButton("Escuchar", skin);
+            TextButton botonEscuchar = new TextButton(juego.texto("audio.escuchar"), skin);
             tabla.add(botonPista).width(250).height(34).padBottom(5).padRight(5);
             tabla.add(botonEscuchar).width(95).height(34).padBottom(5).row();
             botonesPista[i] = botonPista;
@@ -99,9 +99,9 @@ public class PantallaAudio extends Pantalla {
         }
 
         // Música y silencio
-        final CheckBox casillaMusica = new CheckBox(" Música activada", skin);
+        final CheckBox casillaMusica = new CheckBox(" " + juego.texto("audio.musicaActivada"), skin);
         casillaMusica.setChecked(preferencias.isMusicaActiva());
-        final CheckBox casillaSilencio = new CheckBox(" Silenciar todo", skin);
+        final CheckBox casillaSilencio = new CheckBox(" " + juego.texto("audio.silenciar"), skin);
         casillaSilencio.setChecked(preferencias.isSilencio());
         tabla.add(casillaMusica).colspan(2).left().padTop(12).row();
         tabla.add(casillaSilencio).colspan(2).left().padTop(6).row();
@@ -129,7 +129,7 @@ public class PantallaAudio extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -189,11 +189,11 @@ public class PantallaAudio extends Pantalla {
             mensaje.setText("");
             return true;
         }
-        mensaje.setText("Falta el archivo de esa pista en assets/audio.");
+        mensaje.setText(juego.texto("audio.faltaArchivo"));
         return false;
     }
 
-    // La elegida en azul; la que está en vista previa dice "Detener"
+    
     private void actualizarPistas() {
         int elegida = juego.getGestionUsuarios().getPreferencias().getPistaMenu();
         int vista = juego.getAudio().getVistaPrevia();
@@ -204,27 +204,27 @@ public class PantallaAudio extends Pantalla {
                 botonesPista[i].setColor(Color.WHITE);
             }
             if (i + 1 == vista) {
-                botonesEscuchar[i].setText("Detener");
+                botonesEscuchar[i].setText(juego.texto("audio.detener"));
             } else {
-                botonesEscuchar[i].setText("Escuchar");
+                botonesEscuchar[i].setText(juego.texto("audio.escuchar"));
             }
         }
     }
 
     private void actualizarTextosVolumen(float musica, float efectos) {
-        textoVolumenMusica.setText("Volumen de la música: " + Math.round(musica * 100) + "%");
-        textoVolumenEfectos.setText("Volumen de los efectos: " + Math.round(efectos * 100) + "%");
+        textoVolumenMusica.setText(juego.texto("audio.volumenMusica", Math.round(musica * 100)));
+        textoVolumenEfectos.setText(juego.texto("audio.volumenEfectos", Math.round(efectos * 100)));
     }
 
     private void guardar() {
         try {
             juego.getGestionUsuarios().guardarPreferencias();
         } catch (IOException e) {
-            mensaje.setText("No se pudo guardar la configuración.");
+            mensaje.setText(juego.texto("error.guardarConfiguracion"));
         }
     }
 
-    // Al salir de la pantalla se corta la vista previa y vuelve la pista elegida
+    
     @Override
     public void hide() {
         super.hide();

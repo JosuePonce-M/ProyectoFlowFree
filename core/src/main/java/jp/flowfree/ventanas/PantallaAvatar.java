@@ -52,12 +52,12 @@ public class PantallaAvatar extends Pantalla {
         Table tabla = new Table();
         tabla.setFillParent(true);
         tabla.top().padTop(80);
-        tabla.add(new Label("Elige tu avatar", skin)).colspan(3).padBottom(15).row();
+        tabla.add(new Label(juego.texto("avatar.titulo"), skin)).colspan(3).padBottom(15).row();
 
       
         vistaPrevia = new Image(juego.getAvatar(seleccionado));
         tabla.add(vistaPrevia).colspan(3).size(130).row();
-        Label textoVista = new Label("Vista previa", skin);
+        Label textoVista = new Label(juego.texto("avatar.vistaPrevia"), skin);
         textoVista.setColor(0.6f, 0.6f, 0.6f, 1);
         tabla.add(textoVista).colspan(3).padTop(5).padBottom(10).row();
 
@@ -88,7 +88,7 @@ public class PantallaAvatar extends Pantalla {
         }
         tabla.row();
 
-        TextButton botonConfirmar = new TextButton("Confirmar", skin);
+        TextButton botonConfirmar = new TextButton(juego.texto("comun.confirmar"), skin);
         tabla.add(botonConfirmar).colspan(3).width(300).height(40).padTop(18).row();
 
         mensaje = new Label("", skin);
@@ -98,7 +98,7 @@ public class PantallaAvatar extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -134,12 +134,12 @@ public class PantallaAvatar extends Pantalla {
         try {
             juego.getGestionUsuarios().guardarPerfil();
         } catch (IOException e) {
-            mensaje.setText("No se pudo guardar el avatar.");
+            mensaje.setText(juego.texto("error.guardarAvatar"));
             mensaje.setColor(ROJO);
             return;
         }
         avatarEsquina.setDrawable(new TextureRegionDrawable(juego.getAvatar(seleccionado)));
-        mensaje.setText("Avatar guardado.");
+        mensaje.setText(juego.texto("avatar.guardado"));
         mensaje.setColor(VERDE);
     }
 

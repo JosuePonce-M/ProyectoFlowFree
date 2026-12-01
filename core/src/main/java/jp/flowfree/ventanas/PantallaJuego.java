@@ -83,7 +83,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         Table arriba = new Table();
         arriba.setFillParent(true);
         arriba.top().pad(15);
-        arriba.add(new Label("Nivel " + nivel.getNumero(), skin)).expandX().left();
+        arriba.add(new Label(juego.texto("juego.nivel", nivel.getNumero()), skin)).expandX().left();
         textoTiempo = new Label(textoReloj(0), skin);
         arriba.add(textoTiempo).expandX();
         Table usuarioArriba = new Table();  
@@ -98,11 +98,11 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
             fallos = "0 / " + nivel.getFallosPermitidos();
         }
         Table marcador = new Table();
-        textoPuntaje = agregarDato(marcador, String.valueOf(partida.getPuntajeTotal()), "Puntaje", skin);
-        textoVidas = agregarDato(marcador, String.valueOf(partida.getVidas()), "Vidas", skin);
-        textoFallos = agregarDato(marcador, fallos, "Fallos", skin);
-        textoMovimientos = agregarDato(marcador, "0", "Movim.", skin);
-        textoLleno = agregarDato(marcador, "0%", "Lleno", skin);
+        textoPuntaje = agregarDato(marcador, String.valueOf(partida.getPuntajeTotal()), juego.texto("juego.puntaje"), skin);
+        textoVidas = agregarDato(marcador, String.valueOf(partida.getVidas()), juego.texto("juego.vidas"), skin);
+        textoFallos = agregarDato(marcador, fallos, juego.texto("juego.fallos"), skin);
+        textoMovimientos = agregarDato(marcador, "0", juego.texto("juego.movimientos"), skin);
+        textoLleno = agregarDato(marcador, "0%", juego.texto("juego.lleno"), skin);
         arriba.add(marcador).colspan(3).expandX().fillX().padTop(20);
         escenario.addActor(arriba);
 
@@ -114,9 +114,9 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         mensaje = new Label("", skin);
         abajo.add(mensaje).colspan(3).padBottom(15).row();
 
-        TextButton botonDeshacer = new TextButton("Deshacer", skin);
-        TextButton botonReiniciar = new TextButton("Reiniciar", skin);
-        TextButton botonPausa = new TextButton("Pausa", skin);
+        TextButton botonDeshacer = new TextButton(juego.texto("juego.deshacer"), skin);
+        TextButton botonReiniciar = new TextButton(juego.texto("juego.reiniciar"), skin);
+        TextButton botonPausa = new TextButton(juego.texto("juego.pausa"), skin);
         abajo.add(botonDeshacer).width(125).height(40).padRight(10);
         abajo.add(botonReiniciar).width(125).height(40).padRight(10);
         abajo.add(botonPausa).width(125).height(40);
@@ -178,7 +178,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         panel.setBackground(skin.newDrawable("white", 0.16f, 0.16f, 0.21f, 1));
         panel.pad(20);
 
-        Label titulo = new Label("Pausa", skin);
+        Label titulo = new Label(juego.texto("juego.pausa"), skin);
         titulo.setFontScale(1.5f);
         panel.add(titulo).padBottom(5).row();
 
@@ -186,8 +186,8 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         textoPausaInfo.setColor(0.7f, 0.7f, 0.7f, 1);
         panel.add(textoPausaInfo).padBottom(20).row();
 
-        TextButton botonContinuar = new TextButton("Continuar", skin);
-        TextButton botonSalir = new TextButton("Salir al mapa", skin);
+        TextButton botonContinuar = new TextButton(juego.texto("juego.continuar"), skin);
+        TextButton botonSalir = new TextButton(juego.texto("juego.salirMapa"), skin);
         panel.add(botonContinuar).width(220).height(40).padBottom(10).row();
         panel.add(botonSalir).width(220).height(40);
 
@@ -205,7 +205,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         botonSalir.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                confirmar("Salir al mapa", "Si sales del nivel perderás una vida.\n¿Quieres salir?", new Runnable() {
+                confirmar(juego.texto("juego.salirMapa"), juego.texto("juego.confirmarSalir"), new Runnable() {
                     @Override
                     public void run() {
                         salirAlMapa();
@@ -221,11 +221,11 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         hiloLogica.pausar();
         juegoFlow.setOculto(true);
 
-        String tiempo = "Tiempo ";
+        String tiempo = juego.texto("juego.tiempo") + " ";
         if (juegoFlow.getNivel().tieneTiempoLimite()) {
-            tiempo = "Tiempo restante ";
+            tiempo = juego.texto("juego.tiempoRestante") + " ";
         }
-        textoPausaInfo.setText("Nivel " + juegoFlow.getNivel().getNumero() + "  ·  " + tiempo + textoTiempo.getText());
+        textoPausaInfo.setText(juego.texto("juego.nivel", juegoFlow.getNivel().getNumero()) + "  ·  " + tiempo + textoTiempo.getText());
         capaPausa.setVisible(true);
         capaPausa.toFront();  
     }
@@ -313,7 +313,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
     @Override
     public void alLlegarLimiteFallos() {
-        perderNivel("Llegaste al límite de fallos.", ResultadoNivel.FALLOS);
+        perderNivel(juego.texto("juego.limiteFallos"), ResultadoNivel.FALLOS);
     }
 
     @Override
@@ -324,7 +324,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
     @Override
     public void alAgotarseTiempo() {
-        perderNivel("Se acabó el tiempo.", ResultadoNivel.TIEMPO);
+        perderNivel(juego.texto("juego.sinTiempo"), ResultadoNivel.TIEMPO);
     }
 
    
@@ -341,8 +341,8 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         registrarEstadisticas(ResultadoNivel.GANADO, puntaje);
         vidasAlTerminar = partida.getVidas();
 
-        String detalle = "100 base + " + bonoTiempo() + " por tiempo - " + castigoFallos() + " por fallos";
-        mostrarFin("¡Nivel completado!", true, String.valueOf(puntaje), detalle, true);
+        String detalle = juego.texto("fin.detalle", bonoTiempo(), castigoFallos());
+        mostrarFin(juego.texto("fin.completado"), true, String.valueOf(puntaje), detalle, true);
     }
 
     private void perderNivel(String motivo, ResultadoNivel resultado) {
@@ -354,11 +354,11 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         guardarPartida();
         if (perdioTodas) {
             vidasAlTerminar = 0;   
-            mostrarFin("Sin vidas", false, null, "La partida vuelve al nivel 1", false);
+            mostrarFin(juego.texto("fin.sinVidas"), false, null, juego.texto("fin.vuelveNivel1"), false);
             return;
         }
         vidasAlTerminar = partida.getVidas();
-        mostrarFin(motivo, false, null, "Perdiste una vida", true);
+        mostrarFin(motivo, false, null, juego.texto("fin.perdisteVida"), true);
     }
 
     // Salir te resta una vida
@@ -370,7 +370,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         boolean perdioTodas = partida.perderVida();
         guardarPartida();
         if (perdioTodas) {
-            avisar("Sin vidas", "Perdiste todas tus vidas.\nLa partida vuelve al nivel 1.", new Runnable() {
+            avisar(juego.texto("fin.sinVidas"), juego.texto("fin.perdisteTodas"), new Runnable() {
                 @Override
                 public void run() {
                     juego.regresar();
@@ -399,7 +399,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
             juego.getGestionUsuarios().registrarNivel(partida.getNumero(), juegoFlow.getNivel().getNumero(),
                     resultado, puntaje, segundosJugados);
         } catch (IOException e) {
-            mensaje.setText("No se pudieron guardar las estadísticas.");
+            mensaje.setText(juego.texto("error.guardarEstadisticas"));
         }
     }
 
@@ -454,7 +454,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         textoDetalle.setColor(0.7f, 0.7f, 0.7f, 1);
         panel.add(textoDetalle).padBottom(12).row();
 
-        Label textoDatos = new Label("Fallos " + juegoFlow.getFallos() + "      Movim. " + juegoFlow.getMovimientos(), skin);
+        Label textoDatos = new Label(juego.texto("fin.datos", juegoFlow.getFallos(), juegoFlow.getMovimientos()), skin);
         panel.add(textoDatos).padBottom(12).row();
 
         
@@ -462,7 +462,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         panel.add(espacioCorazones).width(110).height(24).padBottom(16).row();
 
         if (puedeRepetir) {
-            TextButton botonRepetir = new TextButton("Repetir nivel", skin);
+            TextButton botonRepetir = new TextButton(juego.texto("fin.repetir"), skin);
             panel.add(botonRepetir).width(220).height(40).padBottom(10).row();
             botonRepetir.addListener(new ChangeListener() {
                 @Override
@@ -472,7 +472,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
             });
         }
 
-        TextButton botonMapa = new TextButton("Volver al mapa", skin);
+        TextButton botonMapa = new TextButton(juego.texto("fin.volverMapa"), skin);
         panel.add(botonMapa).width(220).height(40);
         botonMapa.addListener(new ChangeListener() {
             @Override
@@ -510,7 +510,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         try {
             juego.getGestionUsuarios().guardarPartida(partida);
         } catch (IOException e) {
-            mensaje.setText("No se pudo guardar la partida.");
+            mensaje.setText(juego.texto("error.guardarPartida"));
         }
         textoPuntaje.setText(String.valueOf(partida.getPuntajeTotal()));
         textoVidas.setText(String.valueOf(partida.getVidas()));
@@ -572,7 +572,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         escenario.draw();
 
         if (espacioCorazones != null) {
-            dibujarCorazones();   // encima del panel
+            dibujarCorazones();  
         }
     }
 

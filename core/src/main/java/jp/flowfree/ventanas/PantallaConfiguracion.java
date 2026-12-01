@@ -40,12 +40,12 @@ public class PantallaConfiguracion extends Pantalla {
         // Centro: título y las 4 secciones
         Table tabla = new Table();
         tabla.setFillParent(true);
-        tabla.add(new Label("Configuración", skin)).padBottom(40).row();
+        tabla.add(new Label(juego.texto("menu.configuracion"), skin)).padBottom(40).row();
 
-        TextButton botonDatos = new TextButton("Datos personales", skin);
-        TextButton botonAvatar = new TextButton("Avatar", skin);
-        TextButton botonAudio = new TextButton("Audio", skin);
-        TextButton botonIdioma = new TextButton("Idioma", skin);
+        TextButton botonDatos = new TextButton(juego.texto("config.datos"), skin);
+        TextButton botonAvatar = new TextButton(juego.texto("config.avatar"), skin);
+        TextButton botonAudio = new TextButton(juego.texto("config.audio"), skin);
+        TextButton botonIdioma = new TextButton(juego.texto("config.idioma"), skin);
         tabla.add(botonDatos).width(300).height(40).padBottom(15).row();
         tabla.add(botonAvatar).width(300).height(40).padBottom(15).row();
         tabla.add(botonAudio).width(300).height(40).padBottom(15).row();
@@ -59,7 +59,7 @@ public class PantallaConfiguracion extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -78,19 +78,18 @@ public class PantallaConfiguracion extends Pantalla {
             }
         });
 
-        ChangeListener proximamente = new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent evento, Actor actor) {
-               
-            }
-        };
         botonAudio.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
                 juego.AbrirPantalla(new PantallaAudio(juego));
             }
         });
-        botonIdioma.addListener(proximamente);
+        botonIdioma.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.AbrirPantalla(new PantallaIdioma(juego));
+            }
+        });
 
         botonVolver.addListener(new ChangeListener() {
             @Override

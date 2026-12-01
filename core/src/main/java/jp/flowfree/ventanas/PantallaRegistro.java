@@ -51,26 +51,26 @@ public class PantallaRegistro extends Pantalla {
         tabla.setFillParent(true);
 
         // Título
-        tabla.add(new Label("Crear cuenta", skin)).colspan(2).padBottom(20).row();
+        tabla.add(new Label(juego.texto("login.crearCuenta"), skin)).colspan(2).padBottom(20).row();
 
         // Usuario
-        tabla.add(new Label("Usuario (sin espacios)", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("registro.usuario"), skin)).colspan(2).left().row();
         campoUsuario = new TextField("", skin);
         campoUsuario.setMaxLength(20);
         tabla.add(campoUsuario).colspan(2).width(300).height(30).padBottom(10).row();
 
         // Nombre completo
-        tabla.add(new Label("Nombre completo", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.nombreCompleto"), skin)).colspan(2).left().row();
         campoNombre = new TextField("", skin);
         campoNombre.setMaxLength(40);
         tabla.add(campoNombre).colspan(2).width(300).height(30).padBottom(10).row();
 
         // Contraseña + botón Ver
-        tabla.add(new Label("Contraseña", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).left().row();
         campoContrasena = new TextField("", skin);
         campoContrasena.setPasswordMode(true);
         campoContrasena.setPasswordCharacter('*');
-        botonVer = new TextButton("Ver", skin);
+        botonVer = new TextButton(juego.texto("comun.ver"), skin);
         tabla.add(campoContrasena).width(220).height(30);
         tabla.add(botonVer).width(80).height(30).row();
 
@@ -87,7 +87,7 @@ public class PantallaRegistro extends Pantalla {
         tabla.add(reqSimbolo).colspan(2).left().padBottom(10).row();
 
         // Confirmar contraseña
-        tabla.add(new Label("Confirmar contraseña", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("registro.confirmar"), skin)).colspan(2).left().row();
         campoConfirmar = new TextField("", skin);
         campoConfirmar.setPasswordMode(true);
         campoConfirmar.setPasswordCharacter('*');
@@ -102,7 +102,7 @@ public class PantallaRegistro extends Pantalla {
         tabla.add(mensaje).colspan(2).padTop(10).padBottom(10).row();
 
         // Botón para registrarse
-        TextButton botonRegistrar = new TextButton("Registrarme", skin);
+        TextButton botonRegistrar = new TextButton(juego.texto("registro.registrarme"), skin);
         tabla.add(botonRegistrar).colspan(2).width(300).height(40).row();
 
         escenario.addActor(tabla);
@@ -111,7 +111,7 @@ public class PantallaRegistro extends Pantalla {
         Table esquina = new Table();
         esquina.setFillParent(true);
         esquina.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         esquina.add(botonVolver).width(90).height(30);
         escenario.addActor(esquina);
 
@@ -133,11 +133,11 @@ public class PantallaRegistro extends Pantalla {
                 if (campoContrasena.isPasswordMode()) {
                     campoContrasena.setPasswordMode(false);
                     campoConfirmar.setPasswordMode(false);
-                    botonVer.setText("Ocultar");
+                    botonVer.setText(juego.texto("comun.ocultar"));
                 } else {
                     campoContrasena.setPasswordMode(true);
                     campoConfirmar.setPasswordMode(true);
-                    botonVer.setText("Ver");
+                    botonVer.setText(juego.texto("comun.ver"));
                 }
             }
         });
@@ -163,20 +163,20 @@ public class PantallaRegistro extends Pantalla {
     private void actualizarRequisitos() {
         String contrasena = campoContrasena.getText();
 
-        marcar(reqLongitud, "Mínimo 8 caracteres", ValidarContrasena.tieneLongitud(contrasena));
-        marcar(reqMayuscula, "Una letra mayúscula", ValidarContrasena.tieneMayuscula(contrasena));
-        marcar(reqMinuscula, "Una letra minúscula", ValidarContrasena.tieneMinuscula(contrasena));
-        marcar(reqNumero, "Un número", ValidarContrasena.tieneNumero(contrasena));
-        marcar(reqSimbolo, "Un símbolo", ValidarContrasena.tieneSimbolo(contrasena));
+        marcar(reqLongitud, juego.texto("registro.reqLongitud"), ValidarContrasena.tieneLongitud(contrasena));
+        marcar(reqMayuscula, juego.texto("registro.reqMayuscula"), ValidarContrasena.tieneMayuscula(contrasena));
+        marcar(reqMinuscula, juego.texto("registro.reqMinuscula"), ValidarContrasena.tieneMinuscula(contrasena));
+        marcar(reqNumero, juego.texto("registro.reqNumero"), ValidarContrasena.tieneNumero(contrasena));
+        marcar(reqSimbolo, juego.texto("registro.reqSimbolo"), ValidarContrasena.tieneSimbolo(contrasena));
 
         String confirmacion = campoConfirmar.getText();
         if (confirmacion.isEmpty()) {
             coincidencia.setText("");
         } else if (confirmacion.equals(contrasena)) {
-            coincidencia.setText("Las contraseñas coinciden");
+            coincidencia.setText(juego.texto("registro.coinciden"));
             coincidencia.setColor(VERDE);
         } else {
-            coincidencia.setText("Las contraseñas no coinciden");
+            coincidencia.setText(juego.texto("registro.noCoinciden"));
             coincidencia.setColor(ROJO);
         }
     }
@@ -199,7 +199,7 @@ public class PantallaRegistro extends Pantalla {
                     campoConfirmar.getText());
             // Cuenta creada: se muestra el aviso y, al darle Aceptar, se regresa al login
             final String usuarioCreado = campoUsuario.getText();
-            avisar("Cuenta creada", "Tu cuenta ha sido creada correctamente.", new Runnable() {
+            avisar(juego.texto("registro.creada"), juego.texto("registro.creadaTexto"), new Runnable() {
                 @Override
                 public void run() {
                     pantallaLogin.cuentaCreada(usuarioCreado);
@@ -208,10 +208,10 @@ public class PantallaRegistro extends Pantalla {
             });
         } catch (FlowFreeException e) {
             mensaje.setColor(ROJO);
-            mensaje.setText(e.getMessage());
+            mensaje.setText(juego.texto(e.getMessage()));
         } catch (IOException e) {
             mensaje.setColor(ROJO);
-            mensaje.setText("Error al guardar los archivos del usuario.");
+            mensaje.setText(juego.texto("error.guardarUsuario"));
         }
     }
 }

@@ -38,17 +38,17 @@ public class PantallaLogin extends Pantalla {
         tabla.add(titulo).colspan(2).padBottom(40).row();
 
         // Usuario
-        tabla.add(new Label("Usuario", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.usuario"), skin)).colspan(2).left().row();
         campoUsuario = new TextField("", skin);
         campoUsuario.setMaxLength(20);
         tabla.add(campoUsuario).colspan(2).width(300).height(40).padBottom(15).row();
 
         // Contraseña + botón Ver
-        tabla.add(new Label("Contraseña", skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).left().row();
         campoContrasena = new TextField("", skin);
         campoContrasena.setPasswordMode(true);
         campoContrasena.setPasswordCharacter('*');
-        botonVer = new TextButton("Ver", skin);
+        botonVer = new TextButton(juego.texto("comun.ver"), skin);
         tabla.add(campoContrasena).width(220).height(40);
         tabla.add(botonVer).width(80).height(40).row();
 
@@ -57,23 +57,23 @@ public class PantallaLogin extends Pantalla {
         tabla.add(mensaje).colspan(2).padTop(10).padBottom(10).row();
 
         // Botones
-        TextButton botonIngresar = new TextButton("Ingresar", skin);
-        TextButton botonCrearCuenta = new TextButton("Crear cuenta", skin);
-        TextButton botonSalir = new TextButton("Salir", skin);
+        TextButton botonIngresar = new TextButton(juego.texto("login.ingresar"), skin);
+        TextButton botonCrearCuenta = new TextButton(juego.texto("login.crearCuenta"), skin);
+        TextButton botonSalir = new TextButton(juego.texto("comun.salir"), skin);
         tabla.add(botonIngresar).colspan(2).width(300).height(45).padBottom(10).row();
         tabla.add(botonCrearCuenta).colspan(2).width(300).height(45).padBottom(30).row();
         tabla.add(botonSalir).colspan(2).width(150).height(40).row();
 
-        // Qué hace cada botón al darle clic
+        
         botonVer.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
                 if (campoContrasena.isPasswordMode()) {
                     campoContrasena.setPasswordMode(false);
-                    botonVer.setText("Ocultar");
+                    botonVer.setText(juego.texto("comun.ocultar"));
                 } else {
                     campoContrasena.setPasswordMode(true);
-                    botonVer.setText("Ver");
+                    botonVer.setText(juego.texto("comun.ver"));
                 }
             }
         });
@@ -95,7 +95,7 @@ public class PantallaLogin extends Pantalla {
         botonSalir.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
-                confirmar("Salir", "¿Seguro que quieres salir del juego?", new Runnable() {
+                confirmar(juego.texto("comun.salir"), juego.texto("comun.confirmarSalir"), new Runnable() {
                     @Override
                     public void run() {
                         Gdx.app.exit();
@@ -128,15 +128,16 @@ public class PantallaLogin extends Pantalla {
     private void ingresar() {
         try {
              juego.getGestionUsuarios().iniciarSesion(campoUsuario.getText(), campoContrasena.getText());
-            juego.getAudio().aplicarPreferencias(juego.getGestionUsuarios().getPreferencias());   // su música y volúmenes
+            juego.getAudio().aplicarPreferencias(juego.getGestionUsuarios().getPreferencias());
+            juego.cambiarIdioma(juego.getGestionUsuarios().getPreferencias().getIdioma());   
             
             juego.reiniciarPantallas(new MenuPrincipal(juego));
         } catch (FlowFreeException e) {
             mensaje.setColor(1f, 0.42f, 0.42f, 1);
-            mensaje.setText(e.getMessage());
+            mensaje.setText(juego.texto(e.getMessage()));
         } catch (IOException e) {
             mensaje.setColor(1f, 0.42f, 0.42f, 1);
-            mensaje.setText("Error al leer los archivos del usuario.");
+            mensaje.setText(juego.texto("error.leerUsuario"));
         }
     }
     

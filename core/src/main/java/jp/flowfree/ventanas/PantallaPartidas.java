@@ -41,13 +41,13 @@ public class PantallaPartidas extends Pantalla {
         Table tabla = new Table();
         tabla.setFillParent(true);
 
-        Label titulo = new Label("Partidas", skin);
+        Label titulo = new Label(juego.texto("partidas.titulo"), skin);
         titulo.setFontScale(1.8f);
         tabla.add(titulo).padBottom(40).row();
 
-        TextButton botonNueva = new TextButton("Nueva partida", skin);
-        TextButton botonContinuar = new TextButton("Continuar partida", skin);
-        TextButton botonEliminar = new TextButton("Eliminar partida", skin);
+        TextButton botonNueva = new TextButton(juego.texto("partidas.nueva"), skin);
+        TextButton botonContinuar = new TextButton(juego.texto("partidas.continuar"), skin);
+        TextButton botonEliminar = new TextButton(juego.texto("partidas.eliminar"), skin);
         tabla.add(botonNueva).width(300).height(44).padBottom(15).row();
         tabla.add(botonContinuar).width(300).height(44).padBottom(15).row();
         tabla.add(botonEliminar).width(300).height(44).padBottom(25).row();
@@ -65,7 +65,7 @@ public class PantallaPartidas extends Pantalla {
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
-        TextButton botonVolver = new TextButton("Volver", skin);
+        TextButton botonVolver = new TextButton(juego.texto("comun.volver"), skin);
         abajo.add(botonVolver).width(110).height(40);
         escenario.addActor(abajo);
 
@@ -101,10 +101,10 @@ public class PantallaPartidas extends Pantalla {
         super.show();
         mensaje.setText("");
         try {
-            contador.setText("Partidas guardadas: " + contarPartidas() + " de " + MAX_PARTIDAS);
+            contador.setText(juego.texto("partidas.guardadas", contarPartidas(), MAX_PARTIDAS));
         } catch (IOException e) {
             contador.setText("");
-            mensaje.setText("No se pudieron leer las partidas.");
+            mensaje.setText(juego.texto("error.leerPartidas"));
         }
     }
 
@@ -135,8 +135,8 @@ public class PantallaPartidas extends Pantalla {
         try {
             int numero = buscarEspacioLibre();
             if (numero == 0) {
-                confirmar("Partidas llenas",
-                        "Ya tienes 3 partidas guardadas.\n¿Quieres eliminar una?", new Runnable() {
+                confirmar(juego.texto("partidas.llenas"),
+                        juego.texto("partidas.llenasTexto"), new Runnable() {
                     @Override
                     public void run() {
                         juego.AbrirPantalla(new PantallaListaPartidas(juego, false));
@@ -148,15 +148,15 @@ public class PantallaPartidas extends Pantalla {
             juego.getGestionUsuarios().guardarPartida(partida);
             juego.AbrirPantalla(new PantallaMapaNiveles(juego, partida));
         } catch (IOException e) {
-            mensaje.setText("No se pudo crear la partida.");
+            mensaje.setText(juego.texto("error.crearPartida"));
         }
     }
 
-    // modoContinuar = true para Continuar, false para Eliminar
+    
     private void abrirLista(boolean modoContinuar) {
         try {
             if (contarPartidas() == 0) {
-                avisar("Sin partidas", "No tienes partidas guardadas.", new Runnable() {
+                avisar(juego.texto("partidas.sinPartidas"), juego.texto("partidas.sinPartidasTexto"), new Runnable() {
                     @Override
                     public void run() {
                     }
@@ -165,7 +165,7 @@ public class PantallaPartidas extends Pantalla {
             }
             juego.AbrirPantalla(new PantallaListaPartidas(juego, modoContinuar));
         } catch (IOException e) {
-            mensaje.setText("No se pudieron leer las partidas.");
+            mensaje.setText(juego.texto("error.leerPartidas"));
         }
     }
 }
