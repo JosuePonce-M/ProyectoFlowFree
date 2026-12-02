@@ -2,7 +2,17 @@ package jp.flowfree;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Window;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.I18NBundle;
@@ -26,6 +36,12 @@ public class Main extends Game {
     public static final int TOTAL_AVATARES = 7;
     private Texture[] avatares = new Texture[TOTAL_AVATARES];
 
+   
+    private Texture fondo;
+    private Texture logo;
+    private Texture fondoSuave;
+    private Texture redondeado;
+
     
     private Stack<Pantalla> pila = new Stack<>();
      private GestionUsuarios gestionUsuarios;
@@ -34,6 +50,7 @@ public class Main extends Game {
     @Override
     public void create() {
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+        cambiarLetra();
 
         I18NBundle.setSimpleFormatter(true);           
         I18NBundle.setExceptionOnMissingKey(false);    
@@ -46,6 +63,11 @@ public class Main extends Game {
             avatares[i] = new Texture(Gdx.files.internal("avatares/avatar" + (i + 1) + ".png"));
             avatares[i].setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);   
         }
+        fondo = cargarImagen("imagenes/fondo.jpg");
+        logo = cargarImagen("imagenes/logo.png");
+        fondoSuave = cargarImagen("imagenes/fondo_manchas.jpg");
+        redondeado = cargarImagen("imagenes/redondeado.png");
+        crearEstilos();
         
         TextField.TextFieldStyle estiloCaja = skin.get(TextField.TextFieldStyle.class);
         estiloCaja.background.setLeftWidth(10);
@@ -106,7 +128,11 @@ public class Main extends Game {
         while (pila.isEmpty() == false) {
             pila.pop().dispose();
         }
-        skin.dispose();
+        skin.dispose();   // también libera las letras Poppins, porque se agregaron al skin
+        fondo.dispose();
+        logo.dispose();
+        fondoSuave.dispose();
+        redondeado.dispose();
         audio.dispose();
         for (Texture avatar : avatares) {
             avatar.dispose();
@@ -114,6 +140,85 @@ public class Main extends Game {
         
     }
  
+    // ===== Decoración =====
+
+   
+    private void cambiarLetra() {
+        BitmapFont letra = cargarLetra("ui/poppins.fnt");
+        BitmapFont letraTitulo = cargarLetra("ui/poppins-titulo.fnt");
+        skin.add("poppins", letra, BitmapFont.class);
+        skin.add("poppins-titulo", letraTitulo, BitmapFont.class);
+
+        skin.get(Label.LabelStyle.class).font = letra;
+        skin.get(TextButton.TextButtonStyle.class).font = letra;
+        skin.get(TextField.TextFieldStyle.class).font = letra;
+        skin.get(TextField.TextFieldStyle.class).messageFont = letra;
+        skin.get(CheckBox.CheckBoxStyle.class).font = letra;
+        skin.get(Window.WindowStyle.class).titleFont = letra;
+
+       
+        skin.add("titulo", new Label.LabelStyle(letraTitulo, Color.WHITE));
+    }
+
+    private BitmapFont cargarLetra(String archivo) {
+        BitmapFont letra = new BitmapFont(Gdx.files.internal(archivo));
+        letra.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        return letra;
+    }
+
+    private Texture cargarImagen(String archivo) {
+        Texture imagen = new Texture(Gdx.files.internal(archivo));
+        imagen.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        return imagen;
+    }
+
+    public Texture getFondo() {
+        return fondo;
+    }
+
+    
+    private void crearEstilos() {
+        skin.add("redondeado", new NinePatch(redondeado, 16, 16, 16, 16));
+
+        TextButton.TextButtonStyle principal = new TextButton.TextButtonStyle(skin.get(TextButton.TextButtonStyle.class));
+        principal.up = skin.newDrawable("white", Color.valueOf("378ADD"));
+        principal.over = skin.newDrawable("white", Color.valueOf("4F9BE6"));
+        principal.down = skin.newDrawable("white", Color.valueOf("2A6CB0"));
+        skin.add("principal", principal);
+
+        // Casillas y barras más visibles. Las texturas se agregan al skin para que skin.dispose() las libere.
+        Texture texCasilla = cargarImagen("imagenes/casilla.png");
+        Texture texCasillaMarcada = cargarImagen("imagenes/casilla_marcada.png");
+        Texture texBarra = cargarImagen("imagenes/barra.png");
+        Texture texPerilla = cargarImagen("imagenes/perilla.png");
+        skin.add("casilla", texCasilla);
+        skin.add("casilla_marcada", texCasillaMarcada);
+        skin.add("barra", texBarra);
+        skin.add("perilla", texPerilla);
+
+        CheckBox.CheckBoxStyle estiloCasilla = skin.get(CheckBox.CheckBoxStyle.class);
+        estiloCasilla.checkboxOff = new TextureRegionDrawable(texCasilla);
+        estiloCasilla.checkboxOn = new TextureRegionDrawable(texCasillaMarcada);
+        estiloCasilla.checkboxOver = null;
+
+        NinePatchDrawable fondoBarra = new NinePatchDrawable(new NinePatch(texBarra, 4, 4, 0, 0));
+        TextureRegionDrawable perilla = new TextureRegionDrawable(texPerilla);
+        Slider.SliderStyle estiloBarra = skin.get("default-horizontal", Slider.SliderStyle.class);
+        estiloBarra.background = fondoBarra.tint(new Color(0.35f, 0.35f, 0.42f, 1f));
+        estiloBarra.knobBefore = fondoBarra.tint(Color.valueOf("378ADD"));
+        estiloBarra.knob = perilla;
+        estiloBarra.knobOver = perilla;
+        estiloBarra.knobDown = perilla;
+    }
+
+    public Texture getFondoSuave() {
+        return fondoSuave;
+    }
+
+    public Texture getLogo() {
+        return logo;
+    }
+
     public Texture getAvatar(String nombre) {
         for (int i = 0; i < TOTAL_AVATARES; i++) {
             if (nombre.equals("avatar" + (i + 1))) {
