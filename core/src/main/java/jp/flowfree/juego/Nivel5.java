@@ -25,7 +25,7 @@ public class Nivel5 extends Nivel {
     }
 
     @Override
-    public String getDescripcion() {
-        return "Nuevo: solo 3 fallos permitidos.";
+    public String getNovedad() {
+        return "nivel.novedad5";
     }
 }

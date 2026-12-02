@@ -12,9 +12,4 @@ public class Nivel1 extends Nivel {
         agregarPareja(ColorPunto.AZUL, 1, 2, 4, 3);
         agregarPareja(ColorPunto.MORADO, 0, 0, 4, 4);
     }
-
-    @Override
-    public String getDescripcion() {
-        return "Une cada pareja de colores y llena todo el tablero.";
-    }
 }

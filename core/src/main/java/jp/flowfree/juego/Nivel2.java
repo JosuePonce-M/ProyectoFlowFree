@@ -17,6 +17,6 @@ public class Nivel2 extends Nivel {
 
     @Override
     public String getDescripcion() {
-        return "Más colores en un tablero más grande.";
+        return "nivel.objetivo2";
     }
 }

@@ -24,7 +24,7 @@ public class Nivel4 extends Nivel {
     }
 
     @Override
-    public String getDescripcion() {
-        return "Nuevo: paredes por las que no se puede pasar.";
+    public String getNovedad() {
+        return "nivel.novedad4";
     }
 }

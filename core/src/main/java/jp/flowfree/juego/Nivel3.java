@@ -17,7 +17,7 @@ public class Nivel3 extends Nivel {
     }
 
     @Override
-    public String getDescripcion() {
-        return "Nuevo: tiempo límite de 55 segundos.";
+    public String getNovedad() {
+        return "nivel.novedad3";
     }
 }

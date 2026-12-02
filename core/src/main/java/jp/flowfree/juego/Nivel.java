@@ -29,9 +29,14 @@ public class Nivel {
         paredes.add(new int[]{fila, columna});
     }
 
-    /** Texto que explica lo nuevo de este nivel */
+   
     public String getDescripcion() {
-        return "Conecta todas las parejas y llena el tablero.";
+        return "nivel.objetivo";
+    }
+
+   
+    public String getNovedad() {
+        return null;
     }
 
     public boolean tieneTiempoLimite() {
