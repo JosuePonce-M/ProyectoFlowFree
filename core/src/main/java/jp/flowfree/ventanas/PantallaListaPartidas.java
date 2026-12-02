@@ -30,18 +30,15 @@ public class PantallaListaPartidas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
 
         String textoTitulo = juego.texto("partidas.eliminar");
         if (modoContinuar) {
             textoTitulo = juego.texto("partidas.continuar");
         }
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.top().padTop(110);
-
-        Label titulo = new Label(textoTitulo, skin);
-        titulo.setFontScale(1.6f);
+        Table tabla = crearPanel();  
+        Label titulo = new Label(textoTitulo, skin, "titulo");
         tabla.add(titulo).padBottom(30).row();
 
         lista = new Table();
@@ -50,7 +47,7 @@ public class PantallaListaPartidas extends Pantalla {
         mensaje = new Label("", skin);
         mensaje.setColor(Color.RED);
         tabla.add(mensaje).padTop(15).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         // Abajo a la derecha: Volver
         Table abajo = new Table();

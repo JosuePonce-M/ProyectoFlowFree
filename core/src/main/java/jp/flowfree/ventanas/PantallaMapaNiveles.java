@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -90,8 +92,7 @@ public class PantallaMapaNiveles extends Pantalla {
         escenario.addActor(derecha);
 
         // Título
-        Label titulo = new Label(juego.texto("mapa.titulo"), skin);
-        titulo.setFontScale(1.8f);
+        Label titulo = new Label(juego.texto("mapa.titulo"), skin, "titulo");
         titulo.setAlignment(Align.center);
         titulo.setBounds(0, 640, 450, 50);
         escenario.addActor(titulo);
@@ -100,8 +101,7 @@ public class PantallaMapaNiveles extends Pantalla {
         for (int i = 0; i < TOTAL; i++) {
             final int nivel = i + 1;
 
-            Label numero = new Label(String.valueOf(nivel), skin);
-            numero.setFontScale(1.8f);
+            Label numero = new Label(String.valueOf(nivel), skin, "titulo");
             numero.setAlignment(Align.center);
             numero.setBounds(CIRCULO_X[i] - RADIO, CIRCULO_Y[i] - RADIO, RADIO * 2, RADIO * 2);
             numeros[i] = numero;
@@ -182,6 +182,11 @@ public class PantallaMapaNiveles extends Pantalla {
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1);
         escenario.getViewport().apply();
         pincel.setProjectionMatrix(escenario.getViewport().getCamera().combined);
+        Batch lote = escenario.getBatch();
+        lote.setProjectionMatrix(escenario.getViewport().getCamera().combined);
+        lote.begin();
+        dibujarFondo(lote);
+        lote.end();
 
         Gdx.gl.glEnable(GL20.GL_BLEND);   
         pincel.begin(ShapeRenderer.ShapeType.Filled);
@@ -196,6 +201,16 @@ public class PantallaMapaNiveles extends Pantalla {
         
         escenario.act(delta);
         escenario.draw();
+    }
+
+    private void dibujarFondo(Batch lote) {
+        Texture fondo = juego.getFondoSuave();
+        float ancho = escenario.getViewport().getWorldWidth();
+        float alto = escenario.getViewport().getWorldHeight();
+        float escala = Math.max(ancho / fondo.getWidth(), alto / fondo.getHeight());
+        float anchoImagen = fondo.getWidth() * escala;
+        float altoImagen = fondo.getHeight() * escala;
+        lote.draw(fondo, (ancho - anchoImagen) / 2, (alto - altoImagen) / 2, anchoImagen, altoImagen);
     }
 
     private void dibujarCuadricula() {

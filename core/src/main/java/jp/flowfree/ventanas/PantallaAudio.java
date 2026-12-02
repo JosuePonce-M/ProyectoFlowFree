@@ -36,6 +36,7 @@ public class PantallaAudio extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
         Preferencias preferencias = juego.getGestionUsuarios().getPreferencias();
         final GestorAudio audio = juego.getAudio();
@@ -47,10 +48,8 @@ public class PantallaAudio extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.top().padTop(75);
-        tabla.add(new Label(juego.texto("config.audio"), skin)).colspan(2).padBottom(15).row();
+        Table tabla = crearPanel();  
+        tabla.add(new Label(juego.texto("config.audio"), skin, "titulo")).colspan(2).padBottom(15).row();
 
         Label textoPistas = new Label(juego.texto("audio.musicaMenuMapa"), skin);
         textoPistas.setColor(GRIS);
@@ -124,7 +123,7 @@ public class PantallaAudio extends Pantalla {
         mensaje = new Label("", skin);
         mensaje.setColor(ROJO);
         tabla.add(mensaje).colspan(2).padTop(12).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         Table abajo = new Table();
         abajo.setFillParent(true);
@@ -199,9 +198,9 @@ public class PantallaAudio extends Pantalla {
         int vista = juego.getAudio().getVistaPrevia();
         for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {
             if (i + 1 == elegida) {
-                botonesPista[i].setColor(AZUL);
+                marcarActivo(botonesPista[i], true);
             } else {
-                botonesPista[i].setColor(Color.WHITE);
+                marcarActivo(botonesPista[i], false);
             }
             if (i + 1 == vista) {
                 botonesEscuchar[i].setText(juego.texto("audio.detener"));

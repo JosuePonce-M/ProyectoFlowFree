@@ -23,6 +23,7 @@ public class PantallaIdioma extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();
@@ -32,21 +33,20 @@ public class PantallaIdioma extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.add(new Label(juego.texto("idioma.titulo"), skin)).padBottom(40).row();
+        Table tabla = crearPanel();   
+        tabla.add(new Label(juego.texto("idioma.titulo"), skin, "titulo")).padBottom(40).row();
 
         TextButton botonEspanol = new TextButton("Español", skin);
         TextButton botonIngles = new TextButton("English", skin);
         tabla.add(botonEspanol).width(300).height(40).padBottom(15).row();
         tabla.add(botonIngles).width(300).height(40).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
       
         if (juego.getIdioma().equals("en")) {
-            botonIngles.setColor(AZUL);
+            marcarActivo(botonIngles, true);
         } else {
-            botonEspanol.setColor(AZUL);
+            marcarActivo(botonEspanol, true);
         }
 
         Table abajo = new Table();

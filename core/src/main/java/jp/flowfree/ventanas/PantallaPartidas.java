@@ -27,6 +27,7 @@ public class PantallaPartidas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         // Arriba a la derecha: nombre y avatar
@@ -37,15 +38,14 @@ public class PantallaPartidas extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        // Centro: título, los tres botones y el contador
-        Table tabla = new Table();
-        tabla.setFillParent(true);
+      
+        Table tabla = crearPanel();  
 
-        Label titulo = new Label(juego.texto("partidas.titulo"), skin);
-        titulo.setFontScale(1.8f);
+        Label titulo = new Label(juego.texto("partidas.titulo"), skin, "titulo");
         tabla.add(titulo).padBottom(40).row();
 
         TextButton botonNueva = new TextButton(juego.texto("partidas.nueva"), skin);
+        marcarPrincipal(botonNueva);
         TextButton botonContinuar = new TextButton(juego.texto("partidas.continuar"), skin);
         TextButton botonEliminar = new TextButton(juego.texto("partidas.eliminar"), skin);
         tabla.add(botonNueva).width(300).height(44).padBottom(15).row();
@@ -59,7 +59,7 @@ public class PantallaPartidas extends Pantalla {
         mensaje = new Label("", skin);
         mensaje.setColor(Color.RED);
         tabla.add(mensaje).padTop(15).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         // Abajo a la derecha: Volver
         Table abajo = new Table();

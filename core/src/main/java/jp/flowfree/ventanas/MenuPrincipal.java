@@ -29,6 +29,8 @@ public class MenuPrincipal extends Pantalla {
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
        
+        ponerFondo();  
+
         Table esquina = new Table();
         esquina.setFillParent(true);
         esquina.top().right().pad(15);
@@ -43,9 +45,10 @@ public class MenuPrincipal extends Pantalla {
         Table tabla = new Table();
         tabla.setFillParent(true);
 
-        tabla.add(new Label("Flow Free", skin)).padBottom(40).row();
+        tabla.add(crearLogo()).width(340).height(107).padBottom(40).row();
 
         TextButton botonJugar = new TextButton(juego.texto("menu.jugar"), skin);
+        marcarPrincipal(botonJugar);
         TextButton botonConfiguracion = new TextButton(juego.texto("menu.configuracion"), skin);
         TextButton botonEstadisticas = new TextButton(juego.texto("menu.estadisticas"), skin);
         TextButton botonCerrarSesion = new TextButton(juego.texto("menu.cerrarSesion"), skin);

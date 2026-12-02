@@ -40,6 +40,7 @@ public class PantallaEstadisticas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();
@@ -49,9 +50,7 @@ public class PantallaEstadisticas extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.top().padTop(75);
+        Table tabla = crearPanel();  
 
         // Pestañas
         pestanaMias = new TextButton(juego.texto("estad.mias"), skin);
@@ -62,8 +61,8 @@ public class PantallaEstadisticas extends Pantalla {
         tabla.add(pestanas).padBottom(20).row();
 
         contenido = new Table();
-        tabla.add(contenido).expand().fill().top().padBottom(70);
-        escenario.addActor(tabla);
+        tabla.add(contenido).expand().fill().top();
+        mostrarPanel(tabla, 440, 600);
 
         Table abajo = new Table();
         abajo.setFillParent(true);
@@ -212,8 +211,8 @@ public class PantallaEstadisticas extends Pantalla {
   
 
     private void marcarPestana(TextButton activa, TextButton otra) {
-        activa.setColor(AZUL);
-        otra.setColor(Color.WHITE);
+        marcarActivo(activa, true);
+        marcarActivo(otra, false);
     }
 
     

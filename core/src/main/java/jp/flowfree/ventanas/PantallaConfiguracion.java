@@ -25,6 +25,7 @@ public class PantallaConfiguracion extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         // Arriba a la derecha: nombre y avatar
@@ -38,9 +39,8 @@ public class PantallaConfiguracion extends Pantalla {
         escenario.addActor(esquina);
 
         // Centro: título y las 4 secciones
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.add(new Label(juego.texto("menu.configuracion"), skin)).padBottom(40).row();
+        Table tabla = crearPanel();   // el contenido va dentro del panel
+        tabla.add(new Label(juego.texto("menu.configuracion"), skin, "titulo")).padBottom(40).row();
 
         TextButton botonDatos = new TextButton(juego.texto("config.datos"), skin);
         TextButton botonAvatar = new TextButton(juego.texto("config.avatar"), skin);
@@ -53,7 +53,7 @@ public class PantallaConfiguracion extends Pantalla {
 
         mensaje = new Label("", skin);
         tabla.add(mensaje).padTop(20).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         // Abajo a la derecha: Volver
         Table abajo = new Table();

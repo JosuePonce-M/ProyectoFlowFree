@@ -31,6 +31,7 @@ public class PantallaCambiarContrasena extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();
@@ -40,9 +41,8 @@ public class PantallaCambiarContrasena extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.add(new Label(juego.texto("datos.cambiarContrasena"), skin)).padBottom(30).row();
+        Table tabla = crearPanel();   
+        tabla.add(new Label(juego.texto("datos.cambiarContrasena"), skin, "titulo")).padBottom(30).row();
 
         campoActual = agregarCampo(tabla, juego.texto("contrasena.actual"), skin);
         campoNueva = agregarCampo(tabla, juego.texto("contrasena.nueva"), skin);
@@ -55,12 +55,13 @@ public class PantallaCambiarContrasena extends Pantalla {
         campoConfirmar = agregarCampo(tabla, juego.texto("contrasena.confirmarNueva"), skin);
 
         TextButton botonGuardar = new TextButton(juego.texto("comun.guardar"), skin);
+        marcarPrincipal(botonGuardar);
         tabla.add(botonGuardar).width(300).height(40).padTop(10).row();
 
         mensaje = new Label("", skin);
         mensaje.setColor(ROJO);
         tabla.add(mensaje).padTop(15).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         Table abajo = new Table();
         abajo.setFillParent(true);

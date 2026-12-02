@@ -36,6 +36,7 @@ public class PantallaAvatar extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   // primero, para que quede detrás de todo
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
         bordeBlanco = skin.newDrawable("white", Color.WHITE);
         seleccionado = numeroDe(usuario.getAvatar());
@@ -49,10 +50,8 @@ public class PantallaAvatar extends Pantalla {
         esquina.add(avatarEsquina).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.top().padTop(80);
-        tabla.add(new Label(juego.texto("avatar.titulo"), skin)).colspan(3).padBottom(15).row();
+        Table tabla = crearPanel();  
+        tabla.add(new Label(juego.texto("avatar.titulo"), skin, "titulo")).colspan(3).padBottom(15).row();
 
       
         vistaPrevia = new Image(juego.getAvatar(seleccionado));
@@ -89,11 +88,12 @@ public class PantallaAvatar extends Pantalla {
         tabla.row();
 
         TextButton botonConfirmar = new TextButton(juego.texto("comun.confirmar"), skin);
+        marcarPrincipal(botonConfirmar);
         tabla.add(botonConfirmar).colspan(3).width(300).height(40).padTop(18).row();
 
         mensaje = new Label("", skin);
         tabla.add(mensaje).colspan(3).padTop(12).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         Table abajo = new Table();
         abajo.setFillParent(true);

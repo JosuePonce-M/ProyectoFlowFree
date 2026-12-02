@@ -30,12 +30,13 @@ public class PantallaLogin extends Pantalla {
         Skin skin = juego.getSkin();
 
        
+        ponerFondo();  
+
         Table tabla = new Table();
         tabla.setFillParent(true);
 
         // Título
-        Label titulo = new Label("Flow Free", skin);
-        tabla.add(titulo).colspan(2).padBottom(40).row();
+        tabla.add(crearLogo()).colspan(2).width(340).height(107).padBottom(30).row();
 
         // Usuario
         tabla.add(new Label(juego.texto("comun.usuario"), skin)).colspan(2).left().row();
@@ -49,8 +50,10 @@ public class PantallaLogin extends Pantalla {
         campoContrasena.setPasswordMode(true);
         campoContrasena.setPasswordCharacter('*');
         botonVer = new TextButton(juego.texto("comun.ver"), skin);
-        tabla.add(campoContrasena).width(220).height(40);
-        tabla.add(botonVer).width(80).height(40).row();
+        Table filaContrasena = new Table();
+        filaContrasena.add(campoContrasena).width(220).height(40);
+        filaContrasena.add(botonVer).width(80).height(40);
+        tabla.add(filaContrasena).colspan(2).width(300).row();
 
         // Aquí se mostrarán los mensajes de error
         mensaje = new Label("", skin);
@@ -58,6 +61,7 @@ public class PantallaLogin extends Pantalla {
 
         // Botones
         TextButton botonIngresar = new TextButton(juego.texto("login.ingresar"), skin);
+        marcarPrincipal(botonIngresar);
         TextButton botonCrearCuenta = new TextButton(juego.texto("login.crearCuenta"), skin);
         TextButton botonSalir = new TextButton(juego.texto("comun.salir"), skin);
         tabla.add(botonIngresar).colspan(2).width(300).height(45).padBottom(10).row();

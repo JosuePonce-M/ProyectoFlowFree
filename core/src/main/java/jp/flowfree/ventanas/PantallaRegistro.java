@@ -47,11 +47,13 @@ public class PantallaRegistro extends Pantalla {
         Skin skin = juego.getSkin();
 
      
+        ponerFondo();   // primero, para que quede detrás de todo
+
         Table tabla = new Table();
         tabla.setFillParent(true);
 
         // Título
-        tabla.add(new Label(juego.texto("login.crearCuenta"), skin)).colspan(2).padBottom(20).row();
+        tabla.add(new Label(juego.texto("login.crearCuenta"), skin, "titulo")).colspan(2).padBottom(20).row();
 
         // Usuario
         tabla.add(new Label(juego.texto("registro.usuario"), skin)).colspan(2).left().row();
@@ -103,6 +105,7 @@ public class PantallaRegistro extends Pantalla {
 
         // Botón para registrarse
         TextButton botonRegistrar = new TextButton(juego.texto("registro.registrarme"), skin);
+        marcarPrincipal(botonRegistrar);
         tabla.add(botonRegistrar).colspan(2).width(300).height(40).row();
 
         escenario.addActor(tabla);

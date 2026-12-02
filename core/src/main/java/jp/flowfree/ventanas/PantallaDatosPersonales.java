@@ -36,6 +36,7 @@ public class PantallaDatosPersonales extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
+        ponerFondoSuave();   
         GestionUsuarios gestion = juego.getGestionUsuarios();
         Usuario usuario = gestion.getUsuarioActual();
 
@@ -48,9 +49,8 @@ public class PantallaDatosPersonales extends Pantalla {
         esquina.add(crearAvatar(usuario)).size(36);
         escenario.addActor(esquina);
 
-        Table tabla = new Table();
-        tabla.setFillParent(true);
-        tabla.add(new Label(juego.texto("config.datos"), skin)).colspan(2).padBottom(30).row();
+        Table tabla = crearPanel();   
+        tabla.add(new Label(juego.texto("config.datos"), skin, "titulo")).colspan(2).padBottom(30).row();
 
         // Solo lectura
         agregarFila(tabla, juego.texto("comun.usuario"), usuario.getNombreUsuario(), skin);
@@ -69,7 +69,7 @@ public class PantallaDatosPersonales extends Pantalla {
 
         mensaje = new Label("", skin);
         tabla.add(mensaje).colspan(2).padTop(15).row();
-        escenario.addActor(tabla);
+        mostrarPanel(tabla);
 
         // Abajo: Eliminar cuenta a la izquierda, Volver a la derecha
         Table abajo = new Table();

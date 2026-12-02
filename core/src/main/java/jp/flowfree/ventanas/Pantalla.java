@@ -3,13 +3,17 @@ package jp.flowfree.ventanas;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import jp.flowfree.Main;
@@ -18,6 +22,8 @@ import jp.flowfree.modelo.Usuario;
 
 
 public abstract class Pantalla implements Screen {
+
+    protected static final Color COLOR_PANEL = new Color(0.09f, 0.09f, 0.14f, 0.88f);
 
     protected Main juego;       
     protected Stage escenario;  
@@ -98,7 +104,71 @@ public abstract class Pantalla implements Screen {
         escenario.dispose();
     }
 
-    /** Imagen del avatar que eligió el usuario. Lo usan varias pantallas. */
+    
+    protected void ponerFondo() {
+        Image imagen = new Image(juego.getFondo());
+        imagen.setFillParent(true);
+        imagen.setScaling(Scaling.fill);   
+        escenario.addActor(imagen);
+
+        Image capaOscura = new Image(juego.getSkin().newDrawable("white", 0, 0, 0, 0.35f));
+        capaOscura.setFillParent(true);
+        escenario.addActor(capaOscura);
+    }
+
+  
+    protected Image crearLogo() {
+        Image logo = new Image(juego.getLogo());
+        logo.setScaling(Scaling.fit);
+        return logo;
+    }
+
+    
+    protected void marcarPrincipal(TextButton boton) {
+        boton.setStyle(juego.getSkin().get("principal", TextButton.TextButtonStyle.class));
+    }
+
+   
+    protected void marcarActivo(TextButton boton, boolean activo) {
+        if (activo) {
+            marcarPrincipal(boton);
+        } else {
+            boton.setStyle(juego.getSkin().get(TextButton.TextButtonStyle.class));
+        }
+    }
+
+   
+    protected void ponerFondoSuave() {
+        Image imagen = new Image(juego.getFondoSuave());
+        imagen.setFillParent(true);
+        imagen.setScaling(Scaling.fill);
+        escenario.addActor(imagen);
+    }
+
+   
+    protected Table crearPanel() {
+        Table panel = new Table();
+        panel.setBackground(juego.getSkin().newDrawable("redondeado", COLOR_PANEL));
+        panel.pad(20);
+        return panel;
+    }
+
+   
+    protected void mostrarPanel(Table panel) {
+        Table centro = new Table();
+        centro.setFillParent(true);
+        centro.add(panel);
+        escenario.addActor(centro);
+    }
+
+    
+    protected void mostrarPanel(Table panel, float ancho, float alto) {
+        Table centro = new Table();
+        centro.setFillParent(true);
+        centro.add(panel).width(ancho).height(alto);
+        escenario.addActor(centro);
+    }
+
     protected Image crearAvatar(Usuario usuario) {
         return new Image(juego.getAvatar(usuario.getAvatar()));
     }
