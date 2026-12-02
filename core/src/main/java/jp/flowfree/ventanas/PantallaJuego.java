@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import jp.flowfree.Main;
@@ -37,6 +38,8 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     private static final Color COLOR_PERDER = Color.valueOf("F09595");
     private static final Color CORAZON_LLENO = Color.valueOf("E24B4A");
     private static final Color CORAZON_VACIO = Color.valueOf("555566");
+    private static final Color COLOR_NUEVO_FONDO = Color.valueOf("3A3320");
+    private static final Color COLOR_NUEVO_TEXTO = Color.valueOf("FAC775");
 
     private JuegoFlowFree juegoFlow;
     private ShapeRenderer pincel;  
@@ -55,7 +58,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
     // Fin del nivel
     private Actor espacioCorazones = null;
-    private int vidasAlTerminar;
+    private int vidasAlTerminar;   
+
+    // Panel de instrucciones antes de empezar
+    private Table capaInicio;
 
     // Menú de pausa 
     private Table capaPausa;
@@ -160,14 +166,115 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
         crearMenuPausa(skin);
 
-        // Se crean y arrancan los hilos
+        // Antes de jugar: panel con las instrucciones. Los hilos arrancan al darle a Empezar
+        mostrarInicio(skin);
+    }
+
+    // Panel de instrucciones: objetivo, lo nuevo del nivel, reglas y vidas
+    private void mostrarInicio(Skin skin) {
+        Nivel nivel = juegoFlow.getNivel();
+        juegoFlow.setOculto(true);   // el tablero no se ve hasta empezar
+
+        capaInicio = new Table();
+        capaInicio.setFillParent(true);
+        capaInicio.setBackground(skin.newDrawable("white", 0, 0, 0, 0.55f));
+        capaInicio.setTouchable(Touchable.enabled);
+
+        Table panel = new Table();
+        panel.setBackground(skin.newDrawable("redondeado", 0.16f, 0.16f, 0.21f, 1));
+        panel.pad(20);
+
+        Label titulo = new Label(juego.texto("juego.nivel", nivel.getNumero()), skin, "titulo");
+        panel.add(titulo).colspan(2).padBottom(10).row();
+
+        Label objetivo = new Label(juego.texto(nivel.getDescripcion()), skin);
+        objetivo.setWrap(true);
+        objetivo.setAlignment(Align.center);
+        objetivo.setColor(0.8f, 0.8f, 0.8f, 1);
+        panel.add(objetivo).colspan(2).width(300).padBottom(12).row();
+
+       
+        if (nivel.getNovedad() == null) {
+           
+        } else {
+            Table recuadro = new Table();
+            recuadro.setBackground(skin.newDrawable("white", COLOR_NUEVO_FONDO));
+            recuadro.pad(8);
+            Label textoNuevo = new Label(juego.texto("nivel.nuevo") + " " + juego.texto(nivel.getNovedad()), skin);
+            textoNuevo.setWrap(true);
+            textoNuevo.setColor(COLOR_NUEVO_TEXTO);
+            recuadro.add(textoNuevo).width(284);
+            panel.add(recuadro).colspan(2).width(300).padBottom(12).row();
+        }
+
+        // Reglas del nivel
+        agregarRegla(panel, juego.texto("inicio.tablero"), juego.texto("inicio.tamano", nivel.getTamano(), nivel.getTamano()), skin);
+        String tiempo = juego.texto("inicio.sinLimite");
+        if (nivel.tieneTiempoLimite()) {
+            tiempo = juego.texto("inicio.segundos", nivel.getTiempoLimite());
+        }
+        agregarRegla(panel, juego.texto("inicio.tiempo"), tiempo, skin);
+        String fallos = juego.texto("inicio.sinLimite");
+        String vidas = juego.texto("inicio.vidasNo");
+        if (nivel.tieneTiempoLimite()) {
+            vidas = juego.texto("inicio.vidasTiempo");
+        }
+        if (nivel.tieneLimiteFallos()) {
+            fallos = juego.texto("inicio.maxFallos", nivel.getFallosPermitidos());
+            vidas = juego.texto("inicio.vidasTiempoFallos", nivel.getFallosPermitidos());
+        }
+        agregarRegla(panel, juego.texto("inicio.fallos"), fallos, skin);
+        agregarRegla(panel, juego.texto("inicio.vidas"), vidas, skin);
+
+    
+        vidasAlTerminar = partida.getVidas();
+        espacioCorazones = new Actor();
+        panel.add(espacioCorazones).colspan(2).width(110).height(24).padTop(10).padBottom(15).row();
+
+        TextButton botonEmpezar = new TextButton(juego.texto("inicio.empezar"), skin);
+        marcarPrincipal(botonEmpezar);
+        TextButton botonMapa = new TextButton(juego.texto("fin.volverMapa"), skin);
+        panel.add(botonEmpezar).colspan(2).width(220).height(40).padBottom(10).row();
+        panel.add(botonMapa).colspan(2).width(220).height(40);
+
+        capaInicio.add(panel);
+        escenario.addActor(capaInicio);
+
+        botonEmpezar.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                empezarNivel();
+            }
+        });
+
+        // El nivel no empezó: salir no cuesta vida ni cuenta en las estadísticas
+        botonMapa.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.regresar();
+            }
+        });
+    }
+
+    private void agregarRegla(Table panel, String nombre, String valor, Skin skin) {
+        Label etiqueta = new Label(nombre, skin);
+        etiqueta.setColor(0.6f, 0.6f, 0.6f, 1);
+        panel.add(etiqueta).left().width(110).padBottom(4);
+        panel.add(new Label(valor, skin)).right().width(190).padBottom(4).row();
+    }
+
+   
+    private void empezarNivel() {
+        capaInicio.remove();
+        espacioCorazones = null;
+        juegoFlow.setOculto(false);
+
         hiloLogica = new HiloLogica(juegoFlow, this, juego.getAudio());
-        hiloTemporizador = new HiloTemporizador(nivel.getTiempoLimite(), this);
+        hiloTemporizador = new HiloTemporizador(juegoFlow.getNivel().getTiempoLimite(), this);
         hiloLogica.start();
         hiloTemporizador.start();
     }
 
-    
     private void crearMenuPausa(Skin skin) {
         capaPausa = new Table();
         capaPausa.setFillParent(true);
@@ -175,11 +282,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         capaPausa.setTouchable(Touchable.enabled);  
 
         Table panel = new Table();
-        panel.setBackground(skin.newDrawable("white", 0.16f, 0.16f, 0.21f, 1));
+        panel.setBackground(skin.newDrawable("redondeado", 0.16f, 0.16f, 0.21f, 1));
         panel.pad(20);
 
-        Label titulo = new Label(juego.texto("juego.pausa"), skin);
-        titulo.setFontScale(1.5f);
+        Label titulo = new Label(juego.texto("juego.pausa"), skin, "titulo");
         panel.add(titulo).padBottom(5).row();
 
         textoPausaInfo = new Label("", skin);
@@ -336,10 +442,16 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         }
         int nivel = juegoFlow.getNivel().getNumero();
         int puntaje = calcularPuntaje();
-        partida.completarNivel(nivel, puntaje);
+        partida.completarNivel(nivel, puntaje, segundosJugados);
         guardarPartida();
         registrarEstadisticas(ResultadoNivel.GANADO, puntaje);
         vidasAlTerminar = partida.getVidas();
+
+        // Al ganar el último nivel sale el resumen de toda la partida
+        if (nivel == Partida.TOTAL_NIVELES) {
+            mostrarResumen();
+            return;
+        }
 
         String detalle = juego.texto("fin.detalle", bonoTiempo(), castigoFallos());
         mostrarFin(juego.texto("fin.completado"), true, String.valueOf(puntaje), detalle, true);
@@ -430,11 +542,10 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         capa.setTouchable(Touchable.enabled);
 
         Table panel = new Table();
-        panel.setBackground(skin.newDrawable("white", 0.16f, 0.16f, 0.21f, 1));
+        panel.setBackground(skin.newDrawable("redondeado", 0.16f, 0.16f, 0.21f, 1));
         panel.pad(20);
 
-        Label textoTitulo = new Label(titulo, skin);
-        textoTitulo.setFontScale(1.4f);
+        Label textoTitulo = new Label(titulo, skin, "titulo");
         if (gano) {
             textoTitulo.setColor(COLOR_GANAR);
         } else {
@@ -445,8 +556,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         if (puntaje == null) {
             
         } else {
-            Label textoPuntajeFin = new Label(puntaje, skin);
-            textoPuntajeFin.setFontScale(2f);
+            Label textoPuntajeFin = new Label(puntaje, skin, "titulo");
             panel.add(textoPuntajeFin).row();
         }
 
@@ -483,6 +593,81 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
 
         capa.add(panel);
         escenario.addActor(capa);
+    }
+
+    // ===== Resumen al terminar los 5 niveles =====
+
+    private void mostrarResumen() {
+        Skin skin = juego.getSkin();
+        ponerFondo();   // el fondo de neón tapa el juego: es momento de celebrar
+
+        Table capa = new Table();
+        capa.setFillParent(true);
+        capa.setTouchable(Touchable.enabled);
+
+        Table panel = crearPanel();
+        panel.pad(25);
+
+        Label titulo = new Label(juego.texto("fin.felicidades"), skin, "titulo");
+        titulo.setColor(COLOR_GANAR);
+        panel.add(titulo).colspan(3).row();
+        panel.add(new Label(juego.texto("fin.completaste"), skin)).colspan(3).padBottom(4).row();
+        Label textoPartida = new Label(juego.texto("partidas.partida", partida.getNumero()), skin);
+        textoPartida.setColor(0.7f, 0.7f, 0.75f, 1);
+        panel.add(textoPartida).colspan(3).padBottom(15).row();
+
+        panel.add(new Label(String.valueOf(partida.getPuntajeTotal()), skin, "titulo")).colspan(3).row();
+        Label textoTotal = new Label(juego.texto("fin.puntajeTotal"), skin);
+        textoTotal.setColor(0.7f, 0.7f, 0.75f, 1);
+        panel.add(textoTotal).colspan(3).padBottom(18).row();
+
+        // Tabla: nivel, puntaje y tiempo
+        agregarFilaResumen(panel, juego.texto("fin.nivel"), juego.texto("juego.puntaje"), juego.texto("inicio.tiempo"), true, skin);
+        for (int nivel = 1; nivel <= Partida.TOTAL_NIVELES; nivel++) {
+            String tiempo = "-";
+            if (partida.getTiempo(nivel) > 0) {
+                int segundos = partida.getTiempo(nivel);
+                tiempo = String.format("%d:%02d", segundos / 60, segundos % 60);
+            }
+            agregarFilaResumen(panel, juego.texto("juego.nivel", nivel), String.valueOf(partida.getPuntaje(nivel)), tiempo, false, skin);
+        }
+        long total = partida.getTiempoJugado();
+        Label textoTiempoTotal = new Label(juego.texto("fin.tiempoTotal"), skin);
+        panel.add(textoTiempoTotal).colspan(2).left().padTop(12);
+        panel.add(new Label((total / 60) + " min " + (total % 60) + " s", skin)).right().padTop(12).row();
+
+        // Corazones con los que terminó
+        vidasAlTerminar = partida.getVidas();
+        espacioCorazones = new Actor();
+        panel.add(espacioCorazones).colspan(3).width(110).height(24).padTop(15).padBottom(15).row();
+
+        TextButton botonMapa = new TextButton(juego.texto("fin.volverMapa"), skin);
+        marcarPrincipal(botonMapa);
+        panel.add(botonMapa).colspan(3).width(260).height(44);
+
+        capa.add(panel).width(380);
+        escenario.addActor(capa);
+
+        botonMapa.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent evento, Actor actor) {
+                juego.regresar();
+            }
+        });
+    }
+
+    private void agregarFilaResumen(Table panel, String nivel, String puntaje, String tiempo, boolean encabezado, Skin skin) {
+        Label a = new Label(nivel, skin);
+        Label b = new Label(puntaje, skin);
+        Label c = new Label(tiempo, skin);
+        if (encabezado) {
+            a.setColor(0.6f, 0.6f, 0.65f, 1);
+            b.setColor(0.6f, 0.6f, 0.65f, 1);
+            c.setColor(0.6f, 0.6f, 0.65f, 1);
+        }
+        panel.add(a).left().expandX().padBottom(6);
+        panel.add(b).center().width(90).padBottom(6);
+        panel.add(c).right().width(80).padBottom(6).row();
     }
 
     private void dibujarCorazones() {
