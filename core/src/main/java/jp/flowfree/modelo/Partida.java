@@ -17,6 +17,7 @@ public class Partida implements Serializable {
     private long tiempoJugado;         
     private long fechaCreacion;
     private int ultimoNivelGanado;     
+    private int[] tiempos;            
 
     public Partida(int numero) {
         this.numero = numero;
@@ -30,6 +31,7 @@ public class Partida implements Serializable {
         vidas = VIDAS_INICIALES;
         estados = new EstadoNivel[TOTAL_NIVELES];
         puntajes = new int[TOTAL_NIVELES];
+        tiempos = new int[TOTAL_NIVELES];
         for (int i = 0; i < TOTAL_NIVELES; i++) {
             estados[i] = EstadoNivel.BLOQUEADO;
             puntajes[i] = 0;
@@ -39,11 +41,15 @@ public class Partida implements Serializable {
     }
 
   
-    public void completarNivel(int nivel, int puntaje) {
+    public void completarNivel(int nivel, int puntaje, int segundos) {
         int i = nivel - 1;
         estados[i] = EstadoNivel.COMPLETADO;
+        if (tiempos == null) {
+            tiempos = new int[TOTAL_NIVELES];   
+        }
         if (puntaje > puntajes[i]) {
             puntajes[i] = puntaje;
+            tiempos[i] = segundos;
         }
         if (nivel < TOTAL_NIVELES) {
             if (estados[i + 1] == EstadoNivel.BLOQUEADO) {
@@ -99,9 +105,7 @@ public class Partida implements Serializable {
         tiempoJugado = tiempoJugado + segundos;
     }
 
-    // El mapa la lee para saber qué línea animar y luego la limpia,
-    // así la animación sale una sola vez
-    public void limpiarUltimoNivelGanado() {
+       public void limpiarUltimoNivelGanado() {
         ultimoNivelGanado = 0;
     }
 
@@ -123,6 +127,14 @@ public class Partida implements Serializable {
 
     public int getPuntaje(int nivel) {
         return puntajes[nivel - 1];
+    }
+
+   
+    public int getTiempo(int nivel) {
+        if (tiempos == null) {
+            return 0;
+        }
+        return tiempos[nivel - 1];
     }
 
     public long getTiempoJugado() {
