@@ -27,6 +27,7 @@ public class GestionUsuarios {
     private Usuario usuarioActual;
     private Preferencias preferencias;
     private Estadisticas estadisticas;
+    private boolean archivosRecuperados = false;   
     private long sesionAnterior;   
 
     // Crea una cuenta nueva
@@ -87,8 +88,9 @@ public class GestionUsuarios {
 
         // Contraseña correcta
         usuarioActual = usuario;
-        preferencias = (Preferencias) archivos.leer(new File(carpeta, GestorArchivos.Preferencias));
-        estadisticas = (Estadisticas) archivos.leer(new File(carpeta, GestorArchivos.Estadisticas));
+        archivosRecuperados = false;
+        preferencias = leerPreferencias(carpeta);
+        estadisticas = leerEstadisticas(carpeta);
 
    
         sesionAnterior = usuarioActual.getUltimaSesion();
@@ -99,6 +101,47 @@ public class GestionUsuarios {
     }
 
    
+    // Si el archivo falta o está dañado, se crea uno nuevo con valores por defecto
+    private Preferencias leerPreferencias(File carpeta) {
+        File archivo = new File(carpeta, GestorArchivos.Preferencias);
+        try {
+            return (Preferencias) archivos.leer(archivo);
+        } catch (IOException | ClassCastException e) {
+            archivosRecuperados = true;
+            Preferencias nuevas = new Preferencias();
+            guardarSinFallar(archivo, nuevas);
+            return nuevas;
+        }
+    }
+
+    private Estadisticas leerEstadisticas(File carpeta) {
+        File archivo = new File(carpeta, GestorArchivos.Estadisticas);
+        try {
+            return (Estadisticas) archivos.leer(archivo);
+        } catch (IOException | ClassCastException e) {
+            archivosRecuperados = true;
+            Estadisticas nuevas = new Estadisticas();
+            guardarSinFallar(archivo, nuevas);
+            return nuevas;
+        }
+    }
+
+  
+    private void guardarSinFallar(File archivo, java.io.Serializable objeto) {
+        try {
+            archivos.guardar(archivo, objeto);
+        } catch (IOException e) {
+            
+        }
+    }
+
+  
+    public boolean tomarArchivosRecuperados() {
+        boolean hubo = archivosRecuperados;
+        archivosRecuperados = false;
+        return hubo;
+    }
+
     public void cerrarSesion() throws IOException {
         if (usuarioActual == null) {
             return; 
@@ -146,9 +189,9 @@ public class GestionUsuarios {
             if (partida == null) {
                 continue;
             }
-            partida.setNumero(siguiente - 1);          // la 3 pasa a ser la 2, etc.
-            archivos.guardarPartida(usuario, partida);  // se guarda en partida2.dat
-            archivos.borrarPartida(usuario, siguiente); // y se borra partida3.dat
+            partida.setNumero(siguiente - 1);          
+            archivos.guardarPartida(usuario, partida); 
+            archivos.borrarPartida(usuario, siguiente); 
         }
     }
 
