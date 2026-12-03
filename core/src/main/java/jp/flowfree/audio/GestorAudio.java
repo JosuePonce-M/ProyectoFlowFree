@@ -6,6 +6,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
 import jp.flowfree.enums.TipoSonido;
 import jp.flowfree.hilos.HiloAudio;
+import jp.flowfree.modelo.Partida;
 import jp.flowfree.modelo.Preferencias;
 
 
@@ -22,7 +23,17 @@ public class GestorAudio {
         "Quiz Thinking"
     };
 
+    public static final float DURACION_FUNDIDO = 1.2f;   
+
     private Music[] pistas = new Music[TOTAL_PISTAS];
+    private Music[] pistasNivel = new Music[Partida.TOTAL_NIVELES];
+    private int nivelActual = 0;        
+    private Object pantallaNivel = null;  
+
+    private Music siguiente = null;       
+    private boolean cambiando = false;    
+    private float fuerza = 0;            
+    private boolean nivelTerminado = false;
     private Sound[] sonidos = new Sound[TipoSonido.values().length];
     private HiloAudio hiloAudio;
 
@@ -38,6 +49,9 @@ public class GestorAudio {
         for (int i = 0; i < TOTAL_PISTAS; i++) {
             pistas[i] = cargarMusica(i + 1);
         }
+        for (int i = 0; i < Partida.TOTAL_NIVELES; i++) {
+            pistasNivel[i] = cargarArchivo("audio/nivel" + (i + 1));
+        }
         sonidos[TipoSonido.CLIC.ordinal()] = cargarSonido("clic");
         sonidos[TipoSonido.ACIERTO.ordinal()] = cargarSonido("acierto");
         sonidos[TipoSonido.FALLO.ordinal()] = cargarSonido("fallo");
@@ -49,9 +63,14 @@ public class GestorAudio {
 
     // Busca audio/musicaN.mp3 o .ogg. 
     private Music cargarMusica(int numero) {
-        FileHandle archivo = Gdx.files.internal("audio/musica" + numero + ".mp3");
+        return cargarArchivo("audio/musica" + numero);
+    }
+
+    // Busca nombre.mp3
+    private Music cargarArchivo(String nombre) {
+        FileHandle archivo = Gdx.files.internal(nombre + ".mp3");
         if (archivo.exists() == false) {
-            archivo = Gdx.files.internal("audio/musica" + numero + ".ogg");
+            archivo = Gdx.files.internal(nombre + ".ogg");
         }
         if (archivo.exists() == false) {
             return null;
@@ -95,7 +114,7 @@ public class GestorAudio {
         if (sonando == null) {
             return;
         }
-        sonando.setVolume(volumen);
+        sonando.setVolume(volumen * fuerza);
     }
 
     public void setVolumenEfectos(float volumen) {
@@ -133,6 +152,57 @@ public class GestorAudio {
         actualizarMusica();
     }
 
+    // Música de cada nivel
+
+    public void entrarNivel(Object pantalla, int nivel) {
+        pantallaNivel = pantalla;
+        nivelActual = nivel;
+        nivelTerminado = false;
+        actualizarMusica();
+    }
+
+    /** Al ganar o perder: la música del nivel baja  */
+    public void terminarNivel(Object pantalla) {
+        if (pantalla != pantallaNivel) {
+            return;
+        }
+        nivelTerminado = true;
+        actualizarMusica();
+    }
+
+    public void salirNivel(Object pantalla) {
+        if (pantalla != pantallaNivel) {
+            return;   
+        }
+        pantallaNivel = null;
+        nivelActual = 0;
+        nivelTerminado = false;
+        actualizarMusica();
+    }
+
+    
+    public void actualizar(float delta) {
+        if (preferencias == null || sonando == null) {
+            return;
+        }
+        float paso = delta / DURACION_FUNDIDO;
+        if (cambiando) {
+            fuerza = fuerza - paso;
+            if (fuerza <= 0) {
+               
+                sonando.stop();
+                cambiando = false;
+                Music proxima = siguiente;
+                siguiente = null;
+                iniciar(proxima);
+                return;
+            }
+        } else if (fuerza < 1) {
+            fuerza = Math.min(1, fuerza + paso);
+        }
+        sonando.setVolume(preferencias.getVolumenMusica() * fuerza);
+    }
+
     public int getVistaPrevia() {
         return vistaPrevia;
     }
@@ -146,7 +216,7 @@ public class GestorAudio {
 
     //  Efectos 
 
-    /** Pide un efecto */
+  
     public void sonar(TipoSonido sonido) {
         hiloAudio.reproducir(sonido);
     }
@@ -179,21 +249,48 @@ public class GestorAudio {
             debeSonar = preferencias.isSilencio() == false;  
         }
         Music nueva = pistas[numero - 1];
+        if (vistaPrevia == 0 && nivelActual > 0 && pistasNivel[nivelActual - 1] != null) {
+            nueva = pistasNivel[nivelActual - 1];
+        }
         if (debeSonar == false || nueva == null) {
             detenerSonando();
             return;
         }
-        if (nueva == sonando) {
-            sonando.setVolume(preferencias.getVolumenMusica());
+        if (vistaPrevia == 0 && nivelActual > 0 && nivelTerminado) {
+            nueva = null;   
+        }
+        cambiarA(nueva);
+    }
+
+   
+    private void cambiarA(Music nueva) {
+        if (sonando == null) {
+            iniciar(nueva);
             return;
         }
-        detenerSonando();
-        sonando = nueva;
-        sonando.setVolume(preferencias.getVolumenMusica());
-        sonando.play();
+        if (nueva == sonando) {
+            cambiando = false;   
+            siguiente = null;
+            sonando.setVolume(preferencias.getVolumenMusica() * fuerza);
+            return;
+        }
+        siguiente = nueva;
+        cambiando = true;
+    }
+
+    private void iniciar(Music pista) {
+        sonando = pista;
+        fuerza = 0;
+        if (pista == null) {
+            return;
+        }
+        pista.setVolume(0);
+        pista.play();
     }
 
     private void detenerSonando() {
+        siguiente = null;
+        cambiando = false;
         if (sonando == null) {
             return;
         }
@@ -204,6 +301,12 @@ public class GestorAudio {
     public void dispose() {
         hiloAudio.detener();
         for (Music pista : pistas) {
+            if (pista == null) {
+                continue;
+            }
+            pista.dispose();
+        }
+        for (Music pista : pistasNivel) {
             if (pista == null) {
                 continue;
             }
