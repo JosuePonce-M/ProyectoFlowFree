@@ -50,7 +50,6 @@ public class PantallaMapaNiveles extends Pantalla {
     };
 
     private static final Color FONDO_CIRCULO = Color.valueOf("2C2C3A");
-    private static final Color CUADRICULA = Color.valueOf("262636");
     private static final Color PUNTEADO = Color.valueOf("3A3A4A");
     private static final Color CANDADO = Color.valueOf("9A9AAA");
     private static final Color VERDE_CHECK = Color.valueOf("3B6D11");
@@ -60,6 +59,7 @@ public class PantallaMapaNiveles extends Pantalla {
     private Partida partida;
     private ShapeRenderer pincel;
     private Label[] numeros = new Label[TOTAL];
+    private Label[] puntos = new Label[TOTAL];
     private Label puntaje;
     private float tiempo = 0;   
 
@@ -107,6 +107,16 @@ public class PantallaMapaNiveles extends Pantalla {
             numeros[i] = numero;
             escenario.addActor(numero);
 
+            // Puntaje del nivel
+            Label.LabelStyle estiloPuntos = new Label.LabelStyle(skin.get(Label.LabelStyle.class));
+            estiloPuntos.background = skin.newDrawable("redondeado", new Color(0.05f, 0.06f, 0.09f, 0.85f));
+            estiloPuntos.fontColor = COLORES[i].getColor();
+            Label punto = new Label("", estiloPuntos);
+            punto.setAlignment(Align.center);
+            punto.setBounds(CIRCULO_X[i] - 45, CIRCULO_Y[i] + RADIO + 16, 90, 28);
+            puntos[i] = punto;
+            escenario.addActor(punto);
+
             Actor zona = new Actor();
             zona.setBounds(CIRCULO_X[i] - RADIO, CIRCULO_Y[i] - RADIO, RADIO * 2, RADIO * 2);
             zona.addListener(new ClickListener() {
@@ -146,6 +156,9 @@ public class PantallaMapaNiveles extends Pantalla {
         for (int i = 0; i < TOTAL; i++) {
             
             numeros[i].setVisible(partida.estaBloqueado(i + 1) == false);
+            boolean completado = partida.getEstado(i + 1) == EstadoNivel.COMPLETADO;
+            puntos[i].setVisible(completado);
+            puntos[i].setText(juego.texto("mapa.puntos", partida.getPuntaje(i + 1)));
         }
     }
 
@@ -190,7 +203,6 @@ public class PantallaMapaNiveles extends Pantalla {
 
         Gdx.gl.glEnable(GL20.GL_BLEND);   
         pincel.begin(ShapeRenderer.ShapeType.Filled);
-        dibujarCuadricula();
         dibujarCaminos();
         for (int i = 0; i < TOTAL; i++) {
             dibujarCirculo(i);
@@ -204,23 +216,13 @@ public class PantallaMapaNiveles extends Pantalla {
     }
 
     private void dibujarFondo(Batch lote) {
-        Texture fondo = juego.getFondoSuave();
+        Texture fondo = juego.getFondoMapa();
         float ancho = escenario.getViewport().getWorldWidth();
         float alto = escenario.getViewport().getWorldHeight();
         float escala = Math.max(ancho / fondo.getWidth(), alto / fondo.getHeight());
         float anchoImagen = fondo.getWidth() * escala;
         float altoImagen = fondo.getHeight() * escala;
         lote.draw(fondo, (ancho - anchoImagen) / 2, (alto - altoImagen) / 2, anchoImagen, altoImagen);
-    }
-
-    private void dibujarCuadricula() {
-        pincel.setColor(CUADRICULA);
-        for (int x = 75; x <= 375; x = x + 50) {
-            pincel.rectLine(x, 95, x, 620, 2);
-        }
-        for (int y = 95; y <= 620; y = y + 50) {
-            pincel.rectLine(50, y, 400, y, 2);
-        }
     }
 
    

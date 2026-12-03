@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
@@ -41,7 +42,7 @@ public class MenuPrincipal extends Pantalla {
         esquina.add(avatar).size(36);
         escenario.addActor(esquina);
 
-        // ===== Botones (centrados) =====
+        //  Botones 
         Table tabla = new Table();
         tabla.setFillParent(true);
 
@@ -61,9 +62,20 @@ public class MenuPrincipal extends Pantalla {
         tabla.add(botonSalir).width(150).height(35).row();
 
         mensaje = new Label("", skin);
-        tabla.add(mensaje).padTop(20).row();
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
+        tabla.add(mensaje).width(300).padTop(20).row();
 
         escenario.addActor(tabla);
+
+       
+        if (juego.getGestionUsuarios().tomarArchivosRecuperados()) {
+            avisar(juego.texto("aviso.recuperados"), juego.texto("aviso.recuperadosTexto"), new Runnable() {
+                @Override
+                public void run() {
+                }
+            });
+        }
 
      
        
@@ -124,7 +136,7 @@ public class MenuPrincipal extends Pantalla {
   
     private void cerrarSesion() {
         juego.getAudio().detenerTodo();
-        juego.cambiarIdioma("es");   // sin sesión, vuelve al idioma por defecto
+        juego.cambiarIdioma("es");  
         try {
             juego.getGestionUsuarios().cerrarSesion();
         } catch (IOException e) {

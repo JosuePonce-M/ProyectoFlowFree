@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
@@ -28,9 +29,16 @@ public class PantallaAudio extends Pantalla {
     private Label textoVolumenMusica;
     private Label textoVolumenEfectos;
     private Label mensaje;
+    private boolean desdeJuego;
 
     public PantallaAudio(Main juego) {
+        this(juego, false);
+    }
+
+    
+    public PantallaAudio(Main juego, boolean desdeJuego) {
         super(juego);
+        this.desdeJuego = desdeJuego;
     }
 
     @Override
@@ -51,50 +59,9 @@ public class PantallaAudio extends Pantalla {
         Table tabla = crearPanel();  
         tabla.add(new Label(juego.texto("config.audio"), skin, "titulo")).colspan(2).padBottom(15).row();
 
-        Label textoPistas = new Label(juego.texto("audio.musicaMenuMapa"), skin);
-        textoPistas.setColor(GRIS);
-        tabla.add(textoPistas).colspan(2).left().padBottom(5).row();
-
-      
-        for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {
-            final int numero = i + 1;
-            String nombre = GestorAudio.NOMBRES_PISTAS[i];
-            if (audio.existePista(numero) == false) {
-                nombre = nombre + " (" + juego.texto("audio.sinArchivo") + ")";
-            }
-            TextButton botonPista = new TextButton(nombre, skin);
-            TextButton botonEscuchar = new TextButton(juego.texto("audio.escuchar"), skin);
-            tabla.add(botonPista).width(250).height(34).padBottom(5).padRight(5);
-            tabla.add(botonEscuchar).width(95).height(34).padBottom(5).row();
-            botonesPista[i] = botonPista;
-            botonesEscuchar[i] = botonEscuchar;
-
-            botonPista.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent evento, Actor actor) {
-                    if (revisarArchivo(numero) == false) {
-                        return;
-                    }
-                    audio.elegirPista(numero);
-                    guardar();
-                    actualizarPistas();
-                }
-            });
-
-            botonEscuchar.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent evento, Actor actor) {
-                    if (revisarArchivo(numero) == false) {
-                        return;
-                    }
-                    if (audio.getVistaPrevia() == numero) {
-                        audio.detenerVistaPrevia();
-                    } else {
-                        audio.escucharVistaPrevia(numero);
-                    }
-                    actualizarPistas();
-                }
-            });
+        // La lista de canciones solo tiene sentido fuera del juego
+        if (desdeJuego == false) {
+            agregarListaPistas(tabla, skin, audio);
         }
 
         // Música y silencio
@@ -121,8 +88,10 @@ public class PantallaAudio extends Pantalla {
         tabla.add(barraEfectos).colspan(2).width(350).row();
 
         mensaje = new Label("", skin);
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
         mensaje.setColor(ROJO);
-        tabla.add(mensaje).colspan(2).padTop(12).row();
+        tabla.add(mensaje).colspan(2).width(350).padTop(12).row();
         mostrarPanel(tabla);
 
         Table abajo = new Table();
@@ -193,7 +162,58 @@ public class PantallaAudio extends Pantalla {
     }
 
     
+    private void agregarListaPistas(Table tabla, Skin skin, final GestorAudio audio) {
+        Label textoPistas = new Label(juego.texto("audio.musicaMenuMapa"), skin);
+        textoPistas.setColor(GRIS);
+        tabla.add(textoPistas).colspan(2).left().padBottom(5).row();
+
+      
+        for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {
+            final int numero = i + 1;
+            String nombre = GestorAudio.NOMBRES_PISTAS[i];
+            if (audio.existePista(numero) == false) {
+                nombre = nombre + " (" + juego.texto("audio.sinArchivo") + ")";
+            }
+            TextButton botonPista = new TextButton(nombre, skin);
+            TextButton botonEscuchar = new TextButton(juego.texto("audio.escuchar"), skin);
+            tabla.add(botonPista).width(250).height(34).padBottom(5).padRight(5);
+            tabla.add(botonEscuchar).width(95).height(34).padBottom(5).row();
+            botonesPista[i] = botonPista;
+            botonesEscuchar[i] = botonEscuchar;
+
+            botonPista.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent evento, Actor actor) {
+                    if (revisarArchivo(numero) == false) {
+                        return;
+                    }
+                    audio.elegirPista(numero);
+                    guardar();
+                    actualizarPistas();
+                }
+            });
+
+            botonEscuchar.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent evento, Actor actor) {
+                    if (revisarArchivo(numero) == false) {
+                        return;
+                    }
+                    if (audio.getVistaPrevia() == numero) {
+                        audio.detenerVistaPrevia();
+                    } else {
+                        audio.escucharVistaPrevia(numero);
+                    }
+                    actualizarPistas();
+                }
+            });
+        }
+    }
+
     private void actualizarPistas() {
+        if (desdeJuego) {
+            return;   
+        }
         int elegida = juego.getGestionUsuarios().getPreferencias().getPistaMenu();
         int vista = juego.getAudio().getVistaPrevia();
         for (int i = 0; i < GestorAudio.TOTAL_PISTAS; i++) {

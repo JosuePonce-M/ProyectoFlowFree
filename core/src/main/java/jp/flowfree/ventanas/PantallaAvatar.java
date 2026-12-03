@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -92,7 +93,9 @@ public class PantallaAvatar extends Pantalla {
         tabla.add(botonConfirmar).colspan(3).width(300).height(40).padTop(18).row();
 
         mensaje = new Label("", skin);
-        tabla.add(mensaje).colspan(3).padTop(12).row();
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
+        tabla.add(mensaje).colspan(3).width(300).padTop(12).row();
         mostrarPanel(tabla);
 
         Table abajo = new Table();
@@ -119,7 +122,7 @@ public class PantallaAvatar extends Pantalla {
         marcarSeleccionado();
     }
 
-    // Solo marca y muestra la vista previa: todavía no guarda
+   
     private void seleccionar(int numero) {
         seleccionado = numero;
         vistaPrevia.setDrawable(new TextureRegionDrawable(juego.getAvatar(numero)));
@@ -154,7 +157,7 @@ public class PantallaAvatar extends Pantalla {
         }
     }
 
-    // "avatar4" -> 4
+    
     private int numeroDe(String avatar) {
         for (int i = 1; i <= Main.TOTAL_AVATARES; i++) {
             if (avatar.equals("avatar" + i)) {

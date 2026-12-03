@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -27,10 +28,10 @@ public class PantallaPartidas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
-        // Arriba a la derecha: nombre y avatar
+        // Arriba 
         Table esquina = new Table();
         esquina.setFillParent(true);
         esquina.top().right().pad(15);
@@ -57,11 +58,13 @@ public class PantallaPartidas extends Pantalla {
         tabla.add(contador).row();
 
         mensaje = new Label("", skin);
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
         mensaje.setColor(Color.RED);
-        tabla.add(mensaje).padTop(15).row();
+        tabla.add(mensaje).width(300).padTop(15).row();
         mostrarPanel(tabla);
 
-        // Abajo a la derecha: Volver
+        // Abajo a la derecha
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().right().pad(15);
@@ -120,7 +123,7 @@ public class PantallaPartidas extends Pantalla {
         return cantidad;
     }
 
-    // Devuelve el primer espacio libre (1, 2 o 3), o 0 si están los tres ocupados
+    
     private int buscarEspacioLibre() throws IOException {
         GestionUsuarios gestion = juego.getGestionUsuarios();
         for (int numero = 1; numero <= MAX_PARTIDAS; numero++) {

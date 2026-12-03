@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -25,7 +26,7 @@ public class PantallaConfiguracion extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         // Arriba a la derecha: nombre y avatar
@@ -38,8 +39,8 @@ public class PantallaConfiguracion extends Pantalla {
         esquina.add(avatar).size(36);
         escenario.addActor(esquina);
 
-        // Centro: título y las 4 secciones
-        Table tabla = crearPanel();   // el contenido va dentro del panel
+      
+        Table tabla = crearPanel();   
         tabla.add(new Label(juego.texto("menu.configuracion"), skin, "titulo")).padBottom(40).row();
 
         TextButton botonDatos = new TextButton(juego.texto("config.datos"), skin);
@@ -52,7 +53,9 @@ public class PantallaConfiguracion extends Pantalla {
         tabla.add(botonIdioma).width(300).height(40).row();
 
         mensaje = new Label("", skin);
-        tabla.add(mensaje).padTop(20).row();
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
+        tabla.add(mensaje).width(300).padTop(20).row();
         mostrarPanel(tabla);
 
         // Abajo a la derecha: Volver

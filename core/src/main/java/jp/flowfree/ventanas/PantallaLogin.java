@@ -1,6 +1,7 @@
 
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -39,13 +40,13 @@ public class PantallaLogin extends Pantalla {
         tabla.add(crearLogo()).colspan(2).width(340).height(107).padBottom(30).row();
 
         // Usuario
-        tabla.add(new Label(juego.texto("comun.usuario"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.usuario"), skin)).colspan(2).width(300).left().row();
         campoUsuario = new TextField("", skin);
         campoUsuario.setMaxLength(20);
         tabla.add(campoUsuario).colspan(2).width(300).height(40).padBottom(15).row();
 
         // Contraseña + botón Ver
-        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).width(300).left().row();
         campoContrasena = new TextField("", skin);
         campoContrasena.setPasswordMode(true);
         campoContrasena.setPasswordCharacter('*');
@@ -55,9 +56,11 @@ public class PantallaLogin extends Pantalla {
         filaContrasena.add(botonVer).width(80).height(40);
         tabla.add(filaContrasena).colspan(2).width(300).row();
 
-        // Aquí se mostrarán los mensajes de error
+        //  mensajes de error
         mensaje = new Label("", skin);
-        tabla.add(mensaje).colspan(2).padTop(10).padBottom(10).row();
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
+        tabla.add(mensaje).colspan(2).width(300).padTop(10).padBottom(10).row();
 
         // Botones
         TextButton botonIngresar = new TextButton(juego.texto("login.ingresar"), skin);

@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
@@ -30,7 +31,7 @@ public class PantallaListaPartidas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave(); 
 
         String textoTitulo = juego.texto("partidas.eliminar");
         if (modoContinuar) {
@@ -45,8 +46,10 @@ public class PantallaListaPartidas extends Pantalla {
         tabla.add(lista).row();
 
         mensaje = new Label("", skin);
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
         mensaje.setColor(Color.RED);
-        tabla.add(mensaje).padTop(15).row();
+        tabla.add(mensaje).width(360).padTop(15).row();
         mostrarPanel(tabla);
 
         // Abajo a la derecha: Volver

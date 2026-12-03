@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -13,7 +14,7 @@ import jp.flowfree.Main;
 import jp.flowfree.excepciones.FlowFreeException;
 import jp.flowfree.modelo.Usuario;
 
-/** Cambia la contraseña: pide la actual y la nueva dos veces */
+
 public class PantallaCambiarContrasena extends Pantalla {
 
     private static final Color ROJO = new Color(1f, 0.42f, 0.42f, 1);
@@ -31,7 +32,7 @@ public class PantallaCambiarContrasena extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();
@@ -50,7 +51,8 @@ public class PantallaCambiarContrasena extends Pantalla {
      
         Label requisitos = new Label(juego.texto("contrasena.requisitos"), skin);
         requisitos.setColor(GRIS);
-        tabla.add(requisitos).left().padBottom(15).row();
+        requisitos.setWrap(true);
+        tabla.add(requisitos).width(300).left().padBottom(15).row();
 
         campoConfirmar = agregarCampo(tabla, juego.texto("contrasena.confirmarNueva"), skin);
 
@@ -59,8 +61,10 @@ public class PantallaCambiarContrasena extends Pantalla {
         tabla.add(botonGuardar).width(300).height(40).padTop(10).row();
 
         mensaje = new Label("", skin);
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
         mensaje.setColor(ROJO);
-        tabla.add(mensaje).padTop(15).row();
+        tabla.add(mensaje).width(300).padTop(15).row();
         mostrarPanel(tabla);
 
         Table abajo = new Table();
@@ -86,7 +90,7 @@ public class PantallaCambiarContrasena extends Pantalla {
     }
 
     private TextField agregarCampo(Table tabla, String titulo, Skin skin) {
-        tabla.add(new Label(titulo, skin)).left().row();
+        tabla.add(new Label(titulo, skin)).width(300).left().row();
         TextField campo = new TextField("", skin);
         campo.setPasswordMode(true);
         campo.setPasswordCharacter('*');

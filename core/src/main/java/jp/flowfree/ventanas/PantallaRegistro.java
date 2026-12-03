@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -47,8 +48,7 @@ public class PantallaRegistro extends Pantalla {
         Skin skin = juego.getSkin();
 
      
-        ponerFondo();   // primero, para que quede detrás de todo
-
+        ponerFondo();  
         Table tabla = new Table();
         tabla.setFillParent(true);
 
@@ -56,52 +56,56 @@ public class PantallaRegistro extends Pantalla {
         tabla.add(new Label(juego.texto("login.crearCuenta"), skin, "titulo")).colspan(2).padBottom(20).row();
 
         // Usuario
-        tabla.add(new Label(juego.texto("registro.usuario"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("registro.usuario"), skin)).colspan(2).width(300).left().row();
         campoUsuario = new TextField("", skin);
         campoUsuario.setMaxLength(20);
         tabla.add(campoUsuario).colspan(2).width(300).height(30).padBottom(10).row();
 
         // Nombre completo
-        tabla.add(new Label(juego.texto("comun.nombreCompleto"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.nombreCompleto"), skin)).colspan(2).width(300).left().row();
         campoNombre = new TextField("", skin);
         campoNombre.setMaxLength(40);
         tabla.add(campoNombre).colspan(2).width(300).height(30).padBottom(10).row();
 
         // Contraseña + botón Ver
-        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("comun.contrasena"), skin)).colspan(2).width(300).left().row();
         campoContrasena = new TextField("", skin);
         campoContrasena.setPasswordMode(true);
         campoContrasena.setPasswordCharacter('*');
         botonVer = new TextButton(juego.texto("comun.ver"), skin);
-        tabla.add(campoContrasena).width(220).height(30);
-        tabla.add(botonVer).width(80).height(30).row();
+        Table filaContrasena = new Table();
+        filaContrasena.add(campoContrasena).width(220).height(30);
+        filaContrasena.add(botonVer).width(80).height(30);
+        tabla.add(filaContrasena).colspan(2).width(300).row();
 
-        // Requisitos (se marcan mientras el usuario escribe)
+        // Requisitos
         reqLongitud = new Label("", skin);
         reqMayuscula = new Label("", skin);
         reqMinuscula = new Label("", skin);
         reqNumero = new Label("", skin);
         reqSimbolo = new Label("", skin);
-        tabla.add(reqLongitud).colspan(2).left().padTop(5).row();
-        tabla.add(reqMayuscula).colspan(2).left().row();
-        tabla.add(reqMinuscula).colspan(2).left().row();
-        tabla.add(reqNumero).colspan(2).left().row();
-        tabla.add(reqSimbolo).colspan(2).left().padBottom(10).row();
+        tabla.add(reqLongitud).colspan(2).width(300).left().padTop(5).row();
+        tabla.add(reqMayuscula).colspan(2).width(300).left().row();
+        tabla.add(reqMinuscula).colspan(2).width(300).left().row();
+        tabla.add(reqNumero).colspan(2).width(300).left().row();
+        tabla.add(reqSimbolo).colspan(2).width(300).left().padBottom(10).row();
 
         // Confirmar contraseña
-        tabla.add(new Label(juego.texto("registro.confirmar"), skin)).colspan(2).left().row();
+        tabla.add(new Label(juego.texto("registro.confirmar"), skin)).colspan(2).width(300).left().row();
         campoConfirmar = new TextField("", skin);
         campoConfirmar.setPasswordMode(true);
         campoConfirmar.setPasswordCharacter('*');
         tabla.add(campoConfirmar).colspan(2).width(300).height(30).row();
 
         coincidencia = new Label("", skin);
-        tabla.add(coincidencia).colspan(2).left().padTop(3).row();
+        tabla.add(coincidencia).colspan(2).width(300).left().padTop(3).row();
 
         // Mensajes de error
         mensaje = new Label("", skin);
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
         mensaje.setColor(ROJO);
-        tabla.add(mensaje).colspan(2).padTop(10).padBottom(10).row();
+        tabla.add(mensaje).colspan(2).width(300).padTop(10).padBottom(10).row();
 
         // Botón para registrarse
         TextButton botonRegistrar = new TextButton(juego.texto("registro.registrarme"), skin);
@@ -110,7 +114,7 @@ public class PantallaRegistro extends Pantalla {
 
         escenario.addActor(tabla);
 
-        // ===== Botón Volver (abajo a la derecha) =====
+        // Botón Volver 
         Table esquina = new Table();
         esquina.setFillParent(true);
         esquina.bottom().right().pad(15);
@@ -118,7 +122,7 @@ public class PantallaRegistro extends Pantalla {
         esquina.add(botonVolver).width(90).height(30);
         escenario.addActor(esquina);
 
-        // ===== Acciones =====
+       
 
         // Cada vez que cambia el texto de las contraseñas, se revisan los requisitos
         ChangeListener alEscribir = new ChangeListener() {
@@ -159,7 +163,7 @@ public class PantallaRegistro extends Pantalla {
             }
         });
 
-        actualizarRequisitos(); // para que al abrir se vean los 5 requisitos en gris
+        actualizarRequisitos(); 
     }
 
     /** Revisa la contraseña y marca cada requisito en verde [x] o gris [ ]. */
@@ -200,7 +204,7 @@ public class PantallaRegistro extends Pantalla {
                     campoNombre.getText(),
                     campoContrasena.getText(),
                     campoConfirmar.getText());
-            // Cuenta creada: se muestra el aviso y, al darle Aceptar, se regresa al login
+            // Cuenta creada
             final String usuarioCreado = campoUsuario.getText();
             avisar(juego.texto("registro.creada"), juego.texto("registro.creadaTexto"), new Runnable() {
                 @Override

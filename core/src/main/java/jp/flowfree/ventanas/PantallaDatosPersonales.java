@@ -1,5 +1,6 @@
 package jp.flowfree.ventanas;
 
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
@@ -68,10 +69,12 @@ public class PantallaDatosPersonales extends Pantalla {
         tabla.add(botonContrasena).colspan(2).width(300).height(40).row();
 
         mensaje = new Label("", skin);
-        tabla.add(mensaje).colspan(2).padTop(15).row();
+        mensaje.setWrap(true);
+        mensaje.setAlignment(Align.center);
+        tabla.add(mensaje).colspan(2).width(300).padTop(15).row();
         mostrarPanel(tabla);
 
-        // Abajo: Eliminar cuenta a la izquierda, Volver a la derecha
+        // Abajo: 
         Table abajo = new Table();
         abajo.setFillParent(true);
         abajo.bottom().pad(15);
@@ -162,11 +165,12 @@ public class PantallaDatosPersonales extends Pantalla {
                 }
             }
         };
-        dialogo.getContentTable().pad(15);
+        dialogo.pad(20);
+        dialogo.padTop(55);
+        dialogo.getTitleLabel().setAlignment(Align.center);
         dialogo.getContentTable().add(new Label(juego.texto("datos.escribeContrasena"), skin)).row();
         dialogo.getContentTable().add(campo).width(250).height(30).padTop(10);
-        dialogo.getButtonTable().pad(0, 15, 15, 15);
-        dialogo.getButtonTable().defaults().width(100).height(32).padLeft(15).padRight(15);
+        dialogo.getButtonTable().defaults().width(120).height(36).padLeft(10).padRight(10).padTop(15);
         dialogo.button(juego.texto("comun.eliminar"), true);
         dialogo.button(juego.texto("comun.cancelar"), false);
         dialogo.show(escenario);

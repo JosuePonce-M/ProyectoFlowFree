@@ -9,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -183,12 +185,17 @@ public abstract class Pantalla implements Screen {
                 }
             }
         };
-        dialogo.getContentTable().pad(15);
-        dialogo.getButtonTable().pad(0, 15, 15, 15);
-        dialogo.text(pregunta);
-      
-        dialogo.getButtonTable().defaults().width(100).height(32).padLeft(15).padRight(15);
-        dialogo.button(juego.texto("comun.si"), true);
+        dialogo.pad(20);
+        dialogo.padTop(55);  
+        dialogo.getTitleLabel().setAlignment(Align.center);
+
+        Label texto = new Label(pregunta, juego.getSkin());
+        texto.setAlignment(Align.center);
+        dialogo.text(texto);
+
+        dialogo.getButtonTable().defaults().width(120).height(36).padLeft(10).padRight(10).padTop(15);
+        TextButton botonSi = new TextButton(juego.texto("comun.si"), juego.getSkin(), "principal");
+        dialogo.button(botonSi, true);
         dialogo.button(juego.texto("comun.cancelar"), false);
         dialogo.show(escenario);
     }
@@ -200,11 +207,17 @@ public abstract class Pantalla implements Screen {
                 alAceptar.run();
             }
         };
-        dialogo.getContentTable().pad(15);
-        dialogo.getButtonTable().pad(0, 15, 15, 15);
-        dialogo.text(mensaje);
-        dialogo.getButtonTable().defaults().width(100).height(32);
-        dialogo.button(juego.texto("comun.aceptar"), true);
+        dialogo.pad(20);
+        dialogo.padTop(55);
+        dialogo.getTitleLabel().setAlignment(Align.center);
+
+        Label texto = new Label(mensaje, juego.getSkin());
+        texto.setAlignment(Align.center);
+        dialogo.text(texto);
+
+        dialogo.getButtonTable().defaults().width(120).height(36).padTop(15);
+        TextButton botonAceptar = new TextButton(juego.texto("comun.aceptar"), juego.getSkin(), "principal");
+        dialogo.button(botonAceptar, true);
         dialogo.show(escenario);
     }
 }
