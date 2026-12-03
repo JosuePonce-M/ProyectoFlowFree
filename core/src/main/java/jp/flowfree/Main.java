@@ -40,6 +40,7 @@ public class Main extends Game {
     private Texture fondo;
     private Texture logo;
     private Texture fondoSuave;
+    private Texture fondoMapa;
     private Texture redondeado;
 
     
@@ -66,6 +67,7 @@ public class Main extends Game {
         fondo = cargarImagen("imagenes/fondo.jpg");
         logo = cargarImagen("imagenes/logo.png");
         fondoSuave = cargarImagen("imagenes/fondo_manchas.jpg");
+        fondoMapa = cargarImagen("imagenes/fondo_mapa.jpg");
         redondeado = cargarImagen("imagenes/redondeado.png");
         crearEstilos();
         
@@ -119,6 +121,12 @@ public class Main extends Game {
     }
     
     @Override
+    public void render() {
+        audio.actualizar(Gdx.graphics.getDeltaTime());  
+        super.render();
+    }
+
+    @Override
     public void dispose() {
          try {
             gestionUsuarios.cerrarSesion();
@@ -128,10 +136,11 @@ public class Main extends Game {
         while (pila.isEmpty() == false) {
             pila.pop().dispose();
         }
-        skin.dispose();   // también libera las letras Poppins, porque se agregaron al skin
+        skin.dispose();   
         fondo.dispose();
         logo.dispose();
         fondoSuave.dispose();
+        fondoMapa.dispose();
         redondeado.dispose();
         audio.dispose();
         for (Texture avatar : avatares) {
@@ -140,7 +149,7 @@ public class Main extends Game {
         
     }
  
-    // ===== Decoración =====
+    // Decoración 
 
    
     private void cambiarLetra() {
@@ -186,7 +195,24 @@ public class Main extends Game {
         principal.down = skin.newDrawable("white", Color.valueOf("2A6CB0"));
         skin.add("principal", principal);
 
-        // Casillas y barras más visibles. Las texturas se agregan al skin para que skin.dispose() las libere.
+       
+        TextField.TextFieldStyle estiloCaja = skin.get(TextField.TextFieldStyle.class);
+        estiloCaja.background = skin.newDrawable("white", Color.valueOf("2C2F42"));
+        estiloCaja.focusedBackground = skin.newDrawable("white", Color.valueOf("40455E"));
+
+        // Botones grises 
+        TextButton.TextButtonStyle estiloBoton = skin.get(TextButton.TextButtonStyle.class);
+        estiloBoton.up = skin.newDrawable("white", Color.valueOf("2E3247"));
+        estiloBoton.over = skin.newDrawable("white", Color.valueOf("3A3F58"));
+        estiloBoton.down = skin.newDrawable("white", Color.valueOf("24273A"));
+
+        // Diálogos (confirmar / avisar) 
+        Window.WindowStyle estiloVentana = skin.get(Window.WindowStyle.class);
+        estiloVentana.background = skin.newDrawable("redondeado", new Color(0.16f, 0.16f, 0.21f, 1f));
+        estiloVentana.stageBackground = skin.newDrawable("white", new Color(0, 0, 0, 0.55f));
+        estiloVentana.titleFontColor = Color.WHITE;
+
+       
         Texture texCasilla = cargarImagen("imagenes/casilla.png");
         Texture texCasillaMarcada = cargarImagen("imagenes/casilla_marcada.png");
         Texture texBarra = cargarImagen("imagenes/barra.png");
@@ -209,6 +235,10 @@ public class Main extends Game {
         estiloBarra.knob = perilla;
         estiloBarra.knobOver = perilla;
         estiloBarra.knobDown = perilla;
+    }
+
+    public Texture getFondoMapa() {
+        return fondoMapa;
     }
 
     public Texture getFondoSuave() {
