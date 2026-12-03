@@ -10,7 +10,7 @@ public class Nivel {
     protected int tiempoLimite;     
     protected int fallosPermitidos;   
     protected ArrayList<Pareja> parejas = new ArrayList<>();
-    protected ArrayList<int[]> paredes = new ArrayList<>(); 
+    protected ArrayList<ElementoTablero> elementos = new ArrayList<>();   // puntos y paredes
 
     public Nivel(int numero, int tamano, int tiempoLimite, int fallosPermitidos) {
         this.numero = numero;
@@ -22,11 +22,13 @@ public class Nivel {
     /** Agrega una pareja de puntos del mismo color. */
     protected void agregarPareja(ColorPunto color, int fila1, int columna1, int fila2, int columna2) {
         parejas.add(new Pareja(color, fila1, columna1, fila2, columna2));
+        elementos.add(new PuntoColor(fila1, columna1, color));
+        elementos.add(new PuntoColor(fila2, columna2, color));
     }
 
     /** Agrega una casilla bloqueada. */
     protected void agregarPared(int fila, int columna) {
-        paredes.add(new int[]{fila, columna});
+        elementos.add(new Pared(fila, columna));
     }
 
    
@@ -67,7 +69,7 @@ public class Nivel {
         return parejas;
     }
 
-    public ArrayList<int[]> getParedes() {
-        return paredes;
+    public ArrayList<ElementoTablero> getElementos() {
+        return elementos;
     }
 }

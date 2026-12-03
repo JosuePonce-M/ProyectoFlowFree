@@ -16,7 +16,6 @@ public class JuegoFlowFree extends Juego {
 
     private static final Color COLOR_FONDO = new Color(0.07f, 0.07f, 0.10f, 1);
     private static final Color COLOR_LINEAS = new Color(0.23f, 0.23f, 0.29f, 1);
-    private static final Color COLOR_PARED = new Color(0.37f, 0.37f, 0.35f, 1);
 
     private Nivel nivel;
     private int tamano;
@@ -39,11 +38,12 @@ public class JuegoFlowFree extends Juego {
     private int movimientos = 0;
     private int fallos = 0;
 
-    // En pausa el tablero se dibuja "apagado": solo la cuadrícula, sin pistas
-    private boolean oculto = false;
+       private boolean oculto = false;
 
-    // Pila para Deshacer: cada elemento es una copia de todas las líneas del tablero
+    // Pila para Deshacer
     private Stack<HashMap<ColorPunto, ArrayList<int[]>>> pilaDeshacer = new Stack<>();
+    // Movimientos 
+    private Stack<Integer> pilaMovimientos = new Stack<>();
     private HashMap<ColorPunto, ArrayList<int[]>> fotoAntesDelTrazo = null;
 
     private float x;
@@ -68,15 +68,12 @@ public class JuegoFlowFree extends Juego {
             }
         }
 
-        for (int[] pared : nivel.getParedes()) {
-            tipos[pared[0]][pared[1]] = TipoCasilla.PARED;
+        // Puntos y paredes del nivel
+        for (ElementoTablero elemento : nivel.getElementos()) {
+            tipos[elemento.getFila()][elemento.getColumna()] = elemento.getTipo();
+            colores[elemento.getFila()][elemento.getColumna()] = elemento.getColor();
         }
-
         for (Pareja pareja : nivel.getParejas()) {
-            tipos[pareja.getFila1()][pareja.getColumna1()] = TipoCasilla.PUNTO;
-            colores[pareja.getFila1()][pareja.getColumna1()] = pareja.getColor();
-            tipos[pareja.getFila2()][pareja.getColumna2()] = TipoCasilla.PUNTO;
-            colores[pareja.getFila2()][pareja.getColumna2()] = pareja.getColor();
             caminos.put(pareja.getColor(), new ArrayList<int[]>());
         }
     }
@@ -168,8 +165,9 @@ public class JuegoFlowFree extends Juego {
             return;
         }
         if (huboCambio) {
-            movimientos++;
             pilaDeshacer.push(fotoAntesDelTrazo);
+            pilaMovimientos.push(movimientos);
+            movimientos++;
         }
         fotoAntesDelTrazo = null;
         colorActivo = null;
@@ -203,7 +201,7 @@ public class JuegoFlowFree extends Juego {
 
         if (tipos[fila][columna] == TipoCasilla.PUNTO) {
             if (colores[fila][columna] == colorActivo) {
-                camino.add(new int[]{fila, columna});   // llegó al otro punto
+                camino.add(new int[]{fila, columna});   
                 huboCambio = true;
                 recalcularOcupadas();
                 return true;
@@ -234,6 +232,7 @@ public class JuegoFlowFree extends Juego {
     public synchronized void reiniciarTablero() {
         if (tableroVacio() == false) {
             pilaDeshacer.push(copiarCaminos());
+            pilaMovimientos.push(movimientos);
         }
         for (ArrayList<int[]> camino : caminos.values()) {
             camino.clear();
@@ -242,12 +241,13 @@ public class JuegoFlowFree extends Juego {
         recalcularOcupadas();
     }
 
-    /** Saca la última foto de la pila y deja el tablero como estaba. Devuelve false si no hay nada que deshacer */
+   
     public synchronized boolean deshacer() {
         if (pilaDeshacer.isEmpty()) {
             return false;
         }
         HashMap<ColorPunto, ArrayList<int[]>> anterior = pilaDeshacer.pop();
+        movimientos = pilaMovimientos.pop();
         for (ColorPunto color : caminos.keySet()) {
             ArrayList<int[]> camino = caminos.get(color);
             camino.clear();
@@ -258,9 +258,9 @@ public class JuegoFlowFree extends Juego {
         return true;
     }
 
-    //  Ayudantes 
+  
 
-    // Copia de todas las líneas (copia nueva de cada casilla, para que no se modifique después)
+    
     private HashMap<ColorPunto, ArrayList<int[]>> copiarCaminos() {
         HashMap<ColorPunto, ArrayList<int[]>> copia = new HashMap<>();
         for (ColorPunto color : caminos.keySet()) {
@@ -286,7 +286,7 @@ public class JuegoFlowFree extends Juego {
         return fila >= 0 && fila < tamano && columna >= 0 && columna < tamano;
     }
 
-    // Posición de la casilla dentro del camino
+   
     private int indiceEn(ArrayList<int[]> camino, int fila, int columna) {
         for (int i = 0; i < camino.size(); i++) {
             if (camino.get(i)[0] == fila && camino.get(i)[1] == columna) {
@@ -316,7 +316,7 @@ public class JuegoFlowFree extends Juego {
         }
     }
 
-    /** si esta conectada una linea*/
+   
     public synchronized boolean estaConectado(ColorPunto color) {
         ArrayList<int[]> camino = caminos.get(color);
         if (camino.size() < 2) {
@@ -326,7 +326,7 @@ public class JuegoFlowFree extends Juego {
         return tipos[ultima[0]][ultima[1]] == TipoCasilla.PUNTO;
     }
 
-    /** Cuántos colores ya están conectados (para el sonido de acierto) */
+    /** Cuántos colores ya están conectados */
     public synchronized int getConectados() {
         int cantidad = 0;
         for (ColorPunto color : caminos.keySet()) {
@@ -425,26 +425,8 @@ public class JuegoFlowFree extends Juego {
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         pincel.begin(ShapeRenderer.ShapeType.Filled);
-        // Fondo y paredes
         pincel.setColor(COLOR_FONDO);
         pincel.rect(x, y, lado, lado);
-        if (oculto == false) {
-            for (int fila = 0; fila < tamano; fila++) {
-                for (int columna = 0; columna < tamano; columna++) {
-                    if (tipos[fila][columna] == TipoCasilla.PARED) {
-                        pincel.setColor(COLOR_PARED);
-                        pincel.rect(xDe(columna, celda), yDe(fila, celda), celda, celda);
-                    } else if (ocupadas[fila][columna] == null) {
-                  
-                    } else {
-                        // Casilla con línea: un tono suave de su color, como en el juego original
-                        Color c = ocupadas[fila][columna].getColor();
-                        pincel.setColor(c.r, c.g, c.b, 0.18f);
-                        pincel.rect(xDe(columna, celda), yDe(fila, celda), celda, celda);
-                    }
-                }
-            }
-        }
         pincel.end();
 
         // Líneas de la cuadrícula
@@ -460,33 +442,33 @@ public class JuegoFlowFree extends Juego {
             return;
         }
 
+       
         pincel.begin(ShapeRenderer.ShapeType.Filled);
-        // Líneas de colores: de centro a centro
-        float grosor = celda * 0.3f;
-        for (ColorPunto color : caminos.keySet()) {
-            ArrayList<int[]> camino = caminos.get(color);
-            pincel.setColor(color.getColor());
-            for (int i = 0; i < camino.size(); i++) {
-                float cx = centroX(camino.get(i)[1], celda);
-                float cy = centroY(camino.get(i)[0], celda);
-                pincel.circle(cx, cy, grosor / 2, 20);
-                if (i > 0) {
-                    float px = centroX(camino.get(i - 1)[1], celda);
-                    float py = centroY(camino.get(i - 1)[0], celda);
-                    pincel.rectLine(px, py, cx, cy, grosor);
-                }
-            }
+        for (ElementoTablero tramo : crearTramos()) {
+            dibujarElemento(pincel, tramo, celda);
         }
-        // Puntos de colores 
-        for (int fila = 0; fila < tamano; fila++) {
-            for (int columna = 0; columna < tamano; columna++) {
-                if (tipos[fila][columna] == TipoCasilla.PUNTO) {
-                    pincel.setColor(colores[fila][columna].getColor());
-                    pincel.circle(centroX(columna, celda), centroY(fila, celda), celda * 0.34f, 40);
-                }
-            }
+        for (ElementoTablero elemento : nivel.getElementos()) {
+            dibujarElemento(pincel, elemento, celda);
         }
         pincel.end();
+    }
+
+    // Convierte las líneas que trazó el jugador en tramos
+    private ArrayList<ElementoTablero> crearTramos() {
+        ArrayList<ElementoTablero> tramos = new ArrayList<>();
+        for (ColorPunto color : caminos.keySet()) {
+            TramoCamino anterior = null;
+            for (int[] casilla : caminos.get(color)) {
+                TramoCamino tramo = new TramoCamino(casilla[0], casilla[1], color, anterior);
+                tramos.add(tramo);
+                anterior = tramo;
+            }
+        }
+        return tramos;
+    }
+
+    private void dibujarElemento(ShapeRenderer pincel, ElementoTablero elemento, float celda) {
+        elemento.dibujar(pincel, xDe(elemento.getColumna(), celda), yDe(elemento.getFila(), celda), celda);
     }
 
     private float xDe(int columna, float celda) {
@@ -497,15 +479,7 @@ public class JuegoFlowFree extends Juego {
         return y + lado - (fila + 1) * celda;
     }
 
-    private float centroX(int columna, float celda) {
-        return xDe(columna, celda) + celda / 2;
-    }
-
-    private float centroY(int fila, float celda) {
-        return yDe(fila, celda) + celda / 2;
-    }
-
-    // Convierte una posición del mouse en fila y columna
+   
     public int filaEn(float posY) {
         float celda = lado / tamano;
         return tamano - 1 - (int) Math.floor((posY - y) / celda);
