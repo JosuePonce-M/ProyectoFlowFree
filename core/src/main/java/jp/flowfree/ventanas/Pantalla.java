@@ -191,7 +191,8 @@ public abstract class Pantalla implements Screen {
 
         Label texto = new Label(pregunta, juego.getSkin());
         texto.setAlignment(Align.center);
-        dialogo.text(texto);
+        texto.setWrap(true);   
+        dialogo.getContentTable().add(texto).width(320);
 
         dialogo.getButtonTable().defaults().width(120).height(36).padLeft(10).padRight(10).padTop(15);
         TextButton botonSi = new TextButton(juego.texto("comun.si"), juego.getSkin(), "principal");
@@ -213,7 +214,8 @@ public abstract class Pantalla implements Screen {
 
         Label texto = new Label(mensaje, juego.getSkin());
         texto.setAlignment(Align.center);
-        dialogo.text(texto);
+        texto.setWrap(true);  
+        dialogo.getContentTable().add(texto).width(320);
 
         dialogo.getButtonTable().defaults().width(120).height(36).padTop(15);
         TextButton botonAceptar = new TextButton(juego.texto("comun.aceptar"), juego.getSkin(), "principal");

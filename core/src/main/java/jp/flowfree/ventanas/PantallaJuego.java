@@ -502,7 +502,11 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
             return;
         }
         vidasAlTerminar = partida.getVidas();
-        mostrarFin(motivo, false, null, juego.texto("fin.perdisteVida"), true);
+        String detalle = juego.texto("fin.perdisteVida");
+        if (partida.estaCompletada()) {
+            detalle = juego.texto("fin.sinCastigo");   // partida terminada: repetir niveles no cuesta vidas
+        }
+        mostrarFin(motivo, false, null, detalle, true);
     }
 
     // Salir te resta una vida

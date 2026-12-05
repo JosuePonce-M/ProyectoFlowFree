@@ -60,7 +60,15 @@ public class Partida implements Serializable {
     }
 
    
+ 
+    public boolean estaCompletada() {
+        return estados[TOTAL_NIVELES - 1] == EstadoNivel.COMPLETADO;
+    }
+
     public boolean perderVida() {
+        if (estaCompletada()) {
+            return false;  
+        }
         vidas--;
         if (vidas <= 0) {
             reiniciar();
@@ -91,7 +99,7 @@ public class Partida implements Serializable {
         return cantidad;
     }
 
-    // Nivel más alto que ya se puede jugar (disponible o completado)
+ 
     public int getNivelAlcanzado() {
         for (int nivel = TOTAL_NIVELES; nivel >= 1; nivel--) {
             if (estaBloqueado(nivel) == false) {
