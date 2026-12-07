@@ -30,7 +30,7 @@ public class TramoCamino extends ElementoTablero {
     @Override
     public void dibujar(ShapeRenderer pincel, float x, float y, float celda) {
         Color c = color.getColor();
-        // Fondo suave de su color en la casilla, como en el juego original
+       
         pincel.setColor(c.r, c.g, c.b, 0.18f);
         pincel.rect(x, y, celda, celda);
 
@@ -40,7 +40,6 @@ public class TramoCamino extends ElementoTablero {
         pincel.setColor(c);
         pincel.circle(cx, cy, grosor / 2, 20);
         if (anterior != null) {
-            // Une su centro con el del tramo anterior
             float px = cx + (anterior.columna - columna) * celda;
             float py = cy - (anterior.fila - fila) * celda;
             pincel.rectLine(px, py, cx, cy, grosor);

@@ -35,7 +35,7 @@ public class Estadisticas implements Serializable {
  
     public int mejorarPuntaje(int nivel, int puntaje) {
         if (mejorPorNivel == null) {
-            mejorPorNivel = new int[Partida.TOTAL_NIVELES];   // archivos viejos no lo tenían
+            mejorPorNivel = new int[Partida.TOTAL_NIVELES];  
         }
         int anterior = mejorPorNivel[nivel - 1];
         if (puntaje <= anterior) {

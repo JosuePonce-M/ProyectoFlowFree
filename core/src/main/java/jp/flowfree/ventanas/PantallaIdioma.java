@@ -23,7 +23,7 @@ public class PantallaIdioma extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();
@@ -80,7 +80,7 @@ public class PantallaIdioma extends Pantalla {
 
     private void elegir(String codigo) {
         if (codigo.equals(juego.getIdioma())) {
-            return;   // ya está en ese idioma
+            return;   
         }
       
         juego.getGestionUsuarios().getPreferencias().setIdioma(codigo);

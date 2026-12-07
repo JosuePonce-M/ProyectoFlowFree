@@ -33,10 +33,10 @@ public class PantallaRegistro extends Pantalla {
     private Label reqNumero;
     private Label reqSimbolo;
 
-    private Label coincidencia; // dice si las contraseñas coinciden
-    private Label mensaje;      // mensajes de error
+    private Label coincidencia; 
+    private Label mensaje;      
 
-    private PantallaLogin pantallaLogin; // para avisarle cuando se cree la cuenta
+    private PantallaLogin pantallaLogin; 
 
     public PantallaRegistro(Main juego, PantallaLogin pantallaLogin) {
         super(juego);
@@ -124,7 +124,7 @@ public class PantallaRegistro extends Pantalla {
 
        
 
-        // Cada vez que cambia el texto de las contraseñas, se revisan los requisitos
+       
         ChangeListener alEscribir = new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
@@ -166,7 +166,7 @@ public class PantallaRegistro extends Pantalla {
         actualizarRequisitos(); 
     }
 
-    /** Revisa la contraseña y marca cada requisito en verde [x] o gris [ ]. */
+   
     private void actualizarRequisitos() {
         String contrasena = campoContrasena.getText();
 

@@ -26,7 +26,7 @@ public abstract class HiloJuego extends Thread {
         }
     }
 
-    // Mientras esté pausado
+  
     private synchronized void esperarSiEstaPausado() throws InterruptedException {
         while (pausado && activo) {
             wait();

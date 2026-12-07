@@ -176,7 +176,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
     // Panel de instrucciones: objetivo, lo nuevo del nivel, reglas y vidas
     private void mostrarInicio(Skin skin) {
         Nivel nivel = juegoFlow.getNivel();
-        juegoFlow.setOculto(true);   // el tablero no se ve hasta empezar
+        juegoFlow.setOculto(true);   
 
         capaInicio = new Table();
         capaInicio.setFillParent(true);
@@ -250,7 +250,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
             }
         });
 
-        // El nivel no empezó: salir no cuesta vida ni cuenta en las estadísticas
+       
         botonMapa.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
@@ -386,7 +386,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
                 if (terminado || pausadoPorJugador) {
                     return false;
                 }
-                // El mouse ya no cambia el tablero: solo deja el evento en la cola
+               
                 hiloLogica.enviar(new EventoJuego(TipoEvento.PRESIONAR, filaDe(y), columnaDe(x)));
                 return true;
             }
@@ -509,7 +509,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         mostrarFin(motivo, false, null, detalle, true);
     }
 
-    // Salir te resta una vida
+    
     private void salirAlMapa() {
         if (terminar() == false) {
             return;
@@ -532,8 +532,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         return true;
     }
 
-    // Se llama una vez al terminar el nivel 
-    private void registrarEstadisticas(ResultadoNivel resultado, int puntaje) {
+       private void registrarEstadisticas(ResultadoNivel resultado, int puntaje) {
         try {
             juego.getGestionUsuarios().registrarNivel(partida.getNumero(), juegoFlow.getNivel().getNumero(),
                     resultado, puntaje, segundosJugados);
@@ -623,7 +622,7 @@ public class PantallaJuego extends Pantalla implements AvisosJuego {
         escenario.addActor(capa);
     }
 
-    // ===== Resumen al terminar los 5 niveles =====
+    //  Resumen al terminar los 5 niveles 
 
     private void mostrarResumen() {
         Skin skin = juego.getSkin();

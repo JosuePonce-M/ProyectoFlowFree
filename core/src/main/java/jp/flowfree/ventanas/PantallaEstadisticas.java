@@ -41,7 +41,7 @@ public class PantallaEstadisticas extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
 
         Table esquina = new Table();

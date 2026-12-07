@@ -179,7 +179,7 @@ public class GestionUsuarios {
         archivos.guardarPartida(usuarioActual.getNombreUsuario(), partida);
     }
 
-    /** Borra la partida y recorre las siguientes un lugar hacia arriba para no dejar huecos */
+  
     public void borrarPartida(int numero) throws IOException {
         String usuario = usuarioActual.getNombreUsuario();
         archivos.borrarPartida(usuario, numero);

@@ -37,7 +37,7 @@ public class PantallaAvatar extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();  
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
         bordeBlanco = skin.newDrawable("white", Color.WHITE);
         seleccionado = numeroDe(usuario.getAvatar());

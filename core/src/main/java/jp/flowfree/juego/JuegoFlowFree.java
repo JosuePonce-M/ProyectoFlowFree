@@ -78,7 +78,6 @@ public class JuegoFlowFree extends Juego {
         }
     }
 
-    // Trazar con el mouse 
 
    
     public synchronized void empezarTrazo(int fila, int columna) {

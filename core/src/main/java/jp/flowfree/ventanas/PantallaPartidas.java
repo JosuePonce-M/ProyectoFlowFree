@@ -98,7 +98,7 @@ public class PantallaPartidas extends Pantalla {
         });
     }
 
-    // Al volver de la lista (por ejemplo, después de eliminar) se actualiza el contador
+  
     @Override
     public void show() {
         super.show();

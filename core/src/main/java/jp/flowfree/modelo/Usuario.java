@@ -3,9 +3,7 @@ package jp.flowfree.modelo;
 import java.io.Serializable;
 import jp.flowfree.util.SeguridadContra;
 
-/**
- * Datos del perfil de un jugador. Se guarda en el archivo perfil.dat de su carpeta.
- */
+
 public class Usuario implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -32,13 +30,13 @@ public class Usuario implements Serializable {
         this.tiempoTotalJugado = 0;
     }
 
-    /** Revisa si la contraseña escrita es la correcta, sin guardar nunca la real. */
+   
     public boolean verificarContrasena(String contrasena) {
         String codigo = SeguridadContra.protegerContrasena(contrasena, sal);
         return codigo.equals(contrasenaProtegida);
     }
 
-    /** Cambia la contraseña (se usará en la pantalla de configuración). */
+  
     public void cambiarContrasena(String nueva) {
         this.sal = SeguridadContra.generarSal();
         this.contrasenaProtegida = SeguridadContra.protegerContrasena(nueva, sal);

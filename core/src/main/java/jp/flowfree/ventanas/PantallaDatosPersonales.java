@@ -99,7 +99,7 @@ public class PantallaDatosPersonales extends Pantalla {
             }
         });
 
-        // Primera confirmación
+       
         botonEliminar.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent evento, Actor actor) {
@@ -150,7 +150,7 @@ public class PantallaDatosPersonales extends Pantalla {
         mostrarMensaje(juego.texto("datos.nombreGuardado"), VERDE);
     }
 
-    // Segunda confirmación: escribir la contraseña
+   
     private void pedirContrasenaParaEliminar() {
         Skin skin = juego.getSkin();
         final TextField campo = new TextField("", skin);

@@ -44,7 +44,7 @@ public class PantallaAudio extends Pantalla {
     @Override
     public void construir() {
         Skin skin = juego.getSkin();
-        ponerFondoSuave();   // primero, para que quede detrás de todo
+        ponerFondoSuave();   
         Usuario usuario = juego.getGestionUsuarios().getUsuarioActual();
         Preferencias preferencias = juego.getGestionUsuarios().getPreferencias();
         final GestorAudio audio = juego.getAudio();
@@ -59,7 +59,7 @@ public class PantallaAudio extends Pantalla {
         Table tabla = crearPanel();  
         tabla.add(new Label(juego.texto("config.audio"), skin, "titulo")).colspan(2).padBottom(15).row();
 
-        // La lista de canciones solo tiene sentido fuera del juego
+     
         if (desdeJuego == false) {
             agregarListaPistas(tabla, skin, audio);
         }
