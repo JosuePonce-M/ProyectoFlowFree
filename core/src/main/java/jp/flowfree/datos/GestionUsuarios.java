@@ -4,7 +4,6 @@ package jp.flowfree.datos;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import jp.flowfree.enums.ResultadoNivel;
 import jp.flowfree.excepciones.CamposVaciosException;
@@ -16,6 +15,7 @@ import jp.flowfree.excepciones.UsuarioNoExisteException;
 import jp.flowfree.modelo.Estadisticas;
 import jp.flowfree.modelo.Preferencias;
 import jp.flowfree.modelo.Usuario;
+import jp.flowfree.util.ListaEnlazada;
 import jp.flowfree.util.ValidarContrasena;
 import jp.flowfree.modelo.Partida;
 import jp.flowfree.modelo.RegistroPartida;
@@ -212,20 +212,22 @@ public class GestionUsuarios {
     }
 
   
-    public ArrayList<Usuario> obtenerRanking() {
+    public ListaEnlazada<Usuario> obtenerRanking() {
         ArrayList<Usuario> usuarios = archivos.leerTodosLosUsuarios();
-        for (int i = 0; i < usuarios.size(); i++) {
-            if (usuarios.get(i).getNombreUsuario().equals(usuarioActual.getNombreUsuario())) {
-                usuarios.set(i, usuarioActual);
-            }
-        }
-        Collections.sort(usuarios, new Comparator<Usuario>() {
+        ListaEnlazada<Usuario> ranking = new ListaEnlazada<>();
+        Comparator<Usuario> mayorPuntajePrimero = new Comparator<Usuario>() {
             @Override
             public int compare(Usuario a, Usuario b) {
                 return Integer.compare(b.getPuntajeGeneral(), a.getPuntajeGeneral());
             }
-        });
-        return usuarios;
+        };
+        for (Usuario usuario : usuarios) {
+            if (usuario.getNombreUsuario().equals(usuarioActual.getNombreUsuario())) {
+                usuario = usuarioActual;
+            }
+            ranking.insertarOrdenado(usuario, mayorPuntajePrimero);
+        }
+        return ranking;
     }
 
     public void guardarPerfil() throws IOException {

@@ -5,11 +5,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import jp.flowfree.enums.ColorPunto;
 import jp.flowfree.enums.TipoCasilla;
 
-/** El jugador: cada casilla de la línea que va trazando */
+
 public class TramoCamino extends ElementoTablero {
 
     private ColorPunto color;
-    private TramoCamino anterior;   // tramo de donde viene la línea (null si es el primero)
+    private TramoCamino anterior;   
 
     public TramoCamino(int fila, int columna, ColorPunto color, TramoCamino anterior) {
         super(fila, columna);

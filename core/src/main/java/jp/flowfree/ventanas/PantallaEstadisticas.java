@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import jp.flowfree.util.ListaEnlazada;
 import java.util.Date;
 import jp.flowfree.Main;
 import jp.flowfree.enums.ResultadoNivel;
@@ -61,6 +62,7 @@ public class PantallaEstadisticas extends Pantalla {
         tabla.add(pestanas).padBottom(20).row();
 
         contenido = new Table();
+        contenido.top();
         tabla.add(contenido).expand().fill().top();
         mostrarPanel(tabla, 440, 600);
 
@@ -169,13 +171,13 @@ public class PantallaEstadisticas extends Pantalla {
     private void mostrarRanking() {
         marcarPestana(pestanaRanking, pestanaMias);
         Skin skin = juego.getSkin();
-        ArrayList<Usuario> ranking = juego.getGestionUsuarios().obtenerRanking();
+        ListaEnlazada<Usuario> ranking = juego.getGestionUsuarios().obtenerRanking();
         String yo = juego.getGestionUsuarios().getUsuarioActual().getNombreUsuario();
 
         contenido.clearChildren();
         int miPosicion = 0;
-        for (int i = 0; i < ranking.size(); i++) {
-            Usuario jugador = ranking.get(i);
+        for (int i = 0; i < ranking.getTamano(); i++) {
+            Usuario jugador = ranking.obtener(i);
             boolean esYo = jugador.getNombreUsuario().equals(yo);
             if (esYo) {
                 miPosicion = i + 1;
@@ -186,7 +188,7 @@ public class PantallaEstadisticas extends Pantalla {
         }
         
         if (miPosicion > TOP) {
-            Label texto = new Label(juego.texto("estad.tuPosicion", miPosicion, ranking.size()), skin);
+            Label texto = new Label(juego.texto("estad.tuPosicion", miPosicion, ranking.getTamano()), skin);
             texto.setColor(GRIS);
             contenido.add(texto).padTop(15).row();
         }
