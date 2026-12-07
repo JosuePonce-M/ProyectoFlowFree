@@ -61,12 +61,12 @@ public class GestorAudio {
         hiloAudio.start();
     }
 
-    // Busca audio/musicaN.mp3 o .ogg. 
+   
     private Music cargarMusica(int numero) {
         return cargarArchivo("audio/musica" + numero);
     }
 
-    // Busca nombre.mp3
+   
     private Music cargarArchivo(String nombre) {
         FileHandle archivo = Gdx.files.internal(nombre + ".mp3");
         if (archivo.exists() == false) {
@@ -94,7 +94,6 @@ public class GestorAudio {
         actualizarMusica();
     }
 
-    /** Se llama al cerrar sesión o eliminar la cuenta */
     public void detenerTodo() {
         detenerSonando();
         preferencias = null;
@@ -137,7 +136,7 @@ public class GestorAudio {
         actualizarMusica();
     }
 
-    /** Escucha una pista sin elegirla */
+  
     public void escucharVistaPrevia(int numero) {
         vistaPrevia = numero;
         actualizarMusica();
@@ -161,7 +160,7 @@ public class GestorAudio {
         actualizarMusica();
     }
 
-    /** Al ganar o perder: la música del nivel baja  */
+  
     public void terminarNivel(Object pantalla) {
         if (pantalla != pantallaNivel) {
             return;
