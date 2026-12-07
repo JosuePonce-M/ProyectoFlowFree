@@ -228,17 +228,6 @@ public class JuegoFlowFree extends Juego {
     }
 
     
-    public synchronized void reiniciarTablero() {
-        if (tableroVacio() == false) {
-            pilaDeshacer.push(copiarCaminos());
-            pilaMovimientos.push(movimientos);
-        }
-        for (ArrayList<int[]> camino : caminos.values()) {
-            camino.clear();
-        }
-        colorActivo = null;
-        recalcularOcupadas();
-    }
 
    
     public synchronized boolean deshacer() {
@@ -272,14 +261,6 @@ public class JuegoFlowFree extends Juego {
         return copia;
     }
 
-    private boolean tableroVacio() {
-        for (ArrayList<int[]> camino : caminos.values()) {
-            if (camino.isEmpty() == false) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     private boolean dentro(int fila, int columna) {
         return fila >= 0 && fila < tamano && columna >= 0 && columna < tamano;

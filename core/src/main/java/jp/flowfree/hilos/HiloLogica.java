@@ -54,9 +54,6 @@ public class HiloLogica extends HiloJuego {
             case DESHACER:
                 juego.deshacer();
                 break;
-            default:
-                juego.reiniciarTablero();
-                break;
         }
         avisar(TipoAviso.TABLERO);
 

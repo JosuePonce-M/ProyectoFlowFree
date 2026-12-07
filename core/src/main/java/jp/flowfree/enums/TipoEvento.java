@@ -5,6 +5,5 @@ public enum TipoEvento {
     PRESIONAR,
     MOVER,
     SOLTAR,
-    REINICIAR,
     DESHACER
 }
